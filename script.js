@@ -165,6 +165,11 @@
     $("apropos-titre").textContent = SITE.apropos.titre;
     SITE.apropos.paragraphes.forEach((t) => $("apropos-texte").appendChild(el("p", "", t)));
   }
+  if ($("chiffres")) SITE.chiffres.forEach((x) => {
+    const d = el("div");
+    d.appendChild(el("dt", "", x.titre)); d.appendChild(el("dd", "", x.texte));
+    $("chiffres").appendChild(d);
+  });
   if ($("valeurs")) {
     SITE.valeurs.forEach((v) => {
       const c = el("div", "value");

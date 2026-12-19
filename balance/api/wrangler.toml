@@ -1,0 +1,8 @@
+name = "balance-ruche"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "balance-ruche"
+database_id = "A_REMPLACER"   # donné par "wrangler d1 create balance-ruche"

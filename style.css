@@ -65,6 +65,39 @@ nav a:last-child { background:var(--brun); color:var(--sable); font-weight:700; 
 .etapes h3::before { content:counter(e) ". "; }
 .etapes p { color:var(--doux); margin-top:4px; max-width:32em; }
 
+/* Une ruche en quelques chiffres */
+.chiffres { display:grid; gap:10px; }
+.chiffres div { padding:15px 18px 13px; border-radius:18px; background:var(--avoine); }
+.chiffres dt { font-size:.95rem; }
+.chiffres dd { font-weight:700; font-size:1.35rem; line-height:1.25; letter-spacing:-.03em; }
+.chiffres-note { margin-top:12px; color:var(--doux); }
+.suite { padding-top:0; }
+
+/* Suivi des ruches (admin) */
+[hidden] { display:none !important; }
+.outils select { min-height:58px; padding:3px 20px 0; border:2px solid var(--brun); border-radius:29px; background:none; color:var(--encre); font:inherit; }
+.outils { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+#admin-message { margin:16px 0; }
+.ruche { padding:36px 0 44px; border-top:1px solid var(--trait); }
+.ruche .alerte { margin-top:12px; font-weight:700; color:var(--brun); }
+.balance { display:grid; gap:28px; margin-top:24px; }
+.balance-poids { font-size:1.5rem; line-height:1; }
+.balance-poids b { font-size:3.4rem; letter-spacing:-.05em; }
+.balance-variation { margin-top:12px; font-weight:700; font-size:1.2rem; letter-spacing:-.02em; }
+.balance-note { color:var(--doux); font-size:.95rem; }
+.trace { position:relative; height:200px; margin:18px 0 10px 36px; touch-action:pan-y; }
+.trace svg { width:100%; height:100%; overflow:visible; }
+.trace path { fill:none; vector-effect:non-scaling-stroke; }
+.trace .grille { stroke:var(--trait); stroke-width:1; }
+.trace .ligne { stroke:var(--brun); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+.trace span { position:absolute; right:calc(100% + 8px); transform:translateY(-50%); color:var(--doux); font-size:.85rem; line-height:1; }
+.trace i { position:absolute; width:14px; height:14px; margin:-7px; border:2px solid var(--sable); border-radius:50%; background:var(--brun); pointer-events:none; }
+.trace u { position:absolute; top:0; bottom:0; width:1px; background:var(--doux); pointer-events:none; }
+.balance-axe { display:flex; justify-content:space-between; margin:0 0 20px 36px; }
+.balance table { width:100%; border-collapse:collapse; margin-bottom:16px; font-variant-numeric:tabular-nums; }
+.balance th, .balance td { padding:8px 0; border-top:1px solid var(--trait); text-align:left; }
+.balance th:last-child, .balance td:last-child { text-align:right; }
+
 /* Miels */
 .produits { display:grid; gap:12px; margin-bottom:24px; }
 .card { display:grid; grid-template-columns:38% 1fr; gap:16px; padding:10px; border:1px solid var(--trait); border-radius:var(--r); }
@@ -168,6 +201,14 @@ footer { padding:20px 0 24px; color:var(--doux); font-size:.95rem; }
   .pot i { inset:9px; border-radius:24px 24px 48px 48px; }
   .jauge p { font-size:2.4rem; }
   .jauge b { font-size:clamp(5rem,9vw,8.5rem); }
+  .chiffres { grid-template-columns:1fr 1fr; gap:14px; }
+  .chiffres div { padding:18px 24px 15px; border-radius:22px; }
+  .chiffres dd { font-size:1.55rem; }
+  .chiffres-note { font-size:1.1rem; }
+  .balance { grid-template-columns:5fr 7fr; gap:clamp(40px,7vw,120px); margin-top:44px; }
+  .balance-poids { font-size:2.4rem; }
+  .balance-poids b { font-size:clamp(5rem,9vw,8.5rem); }
+  .trace { height:260px; }
   .etapes li { padding:0 0 64px; }
   .etapes li:last-child { padding-bottom:0; }
   .etapes img { aspect-ratio:4/3; }

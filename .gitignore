@@ -1,1 +1,4 @@
 .DS_Store
+balance/esp32/balance/config.h
+.wrangler/
+.dev.vars

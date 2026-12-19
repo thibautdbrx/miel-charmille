@@ -19,6 +19,10 @@ Tout se passe dans **`contenu.js`** : textes, produits, actualités, contact.
 
 Astuce : redimensionne les photos avant (≈ 1200 px de large) pour que le site reste rapide.
 
+## Suivi des ruches (admin)
+`admin.html` affiche le poids de chaque ruche. La page n'est pas dans le menu : il faut connaître l'adresse.
+Montage, API et mise en service : voir `balance/LISEZMOI.md`.
+
 ## Voir le site sur ton ordi
 Double-clique sur `index.html`.
 

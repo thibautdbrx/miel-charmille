@@ -31,6 +31,10 @@ const SITE = {
     { titre: "La mise en pot", texte: "Chaque pot est rempli, pesé et étiqueté.", image: "pots.jpg" },
   ],
 
+  // Adresse de l'API des balances, utilisée par admin.html (voir balance/LISEZMOI.md)
+  // ex: "https://balance-ruche.TON-COMPTE.workers.dev"
+  balances: "",
+
   // Coordonnées affichées en bas de page (laisse "" pour masquer une ligne)
   contact: {
     texte: "Renseignements et réservations en message privé sur Facebook.",
@@ -155,6 +159,14 @@ const SITE = {
       "Avec les membres du Rucher École des Trois Rivières, je participe aussi à des animations pour faire découvrir les abeilles et sensibiliser à leur protection.",
     ],
   },
+
+  // "Une ruche en quelques chiffres" (page À propos) : ordres de grandeur
+  chiffres: [
+    { titre: "Abeilles en été", texte: "40 000 à 60 000" },
+    { titre: "Abeilles en hiver", texte: "Environ 10 000" },
+    { titre: "Un cadre de hausse plein de miel", texte: "Environ 2 kg" },
+    { titre: "Une ruche en pleine saison", texte: "50 kg et plus" },
+  ],
 
   // Les 3 petites cartes "Ce qui rend notre miel unique"
   valeurs: [

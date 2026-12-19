@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Suivi des ruches – Miel de la Charmille</title>
+  <meta name="theme-color" content="#E8DCC7">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="preload" href="fonts/epilogue.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=4">
+</head>
+<body data-page="admin">
+<header class="topbar" id="entete"></header>
+<main class="wrap">
+  <h1 class="titre" id="admin-titre">Suivi des ruches</h1>
+  <div id="outils" class="outils" hidden>
+    <label for="periode">Période</label>
+    <select id="periode">
+      <option value="30">30 jours</option>
+      <option value="90">3 mois</option>
+      <option value="365">1 an</option>
+    </select>
+  </div>
+  <p id="admin-message" role="status"></p>
+  <div id="liste-ruches"></div>
+</main>
+<footer id="pied"></footer>
+<script src="contenu.js?v=4"></script>
+<script src="script.js?v=4"></script>
+<script src="admin.js?v=4"></script>
+</body>
+</html>
