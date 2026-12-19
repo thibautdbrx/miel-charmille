@@ -40,6 +40,20 @@
     a.href = SITE.contact.facebook; a.target = "_blank"; a.rel = "noopener";
   });
 
+  // Petite vidéo muette : se lance quand elle est visible, pause en la touchant
+  function clip(x) {
+    const v = el("video");
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = "none";
+    v.poster = "images/" + x.image; v.src = "videos/" + x.video;
+    v.setAttribute("aria-label", x.titre);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) { v.controls = true; return v; }
+    let arret = false;
+    const jouer = () => v.play().catch(() => { v.controls = true; });
+    v.addEventListener("click", () => { if (v.controls) return; arret = !v.paused; if (arret) v.pause(); else jouer(); });
+    new IntersectionObserver(([e]) => { if (!e.isIntersecting) v.pause(); else if (!arret) jouer(); }, { threshold: 0.35 }).observe(v);
+    return v;
+  }
+
   // Repères et étapes
   if ($("reperes")) SITE.reperes.forEach((x) => {
     const d = el("div");
@@ -48,7 +62,8 @@
   });
   if ($("etapes")) SITE.etapes.forEach((x) => {
     const li = el("li");
-    const img = el("img"); img.src = "images/" + x.image; img.alt = ""; img.loading = "lazy";
+    const img = x.video ? clip(x) : el("img");
+    if (!x.video) { img.src = "images/" + x.image; img.alt = ""; img.loading = "lazy"; }
     li.appendChild(img); li.appendChild(el("h3", "", x.titre)); li.appendChild(el("p", "", x.texte));
     $("etapes").appendChild(li);
   });

@@ -24,11 +24,12 @@ const SITE = {
   ],
 
   // Les étapes "De la ruche au pot" (page d'accueil)
+  // video (facultatif) : fichier du dossier videos/, joué sans le son ; image sert alors d'aperçu
   etapes: [
     { titre: "Les cadres", texte: "Quand les alvéoles sont recouvertes de cire, le miel est prêt.", image: "cadre.jpg" },
     { titre: "L'extraction", texte: "Les cadres tournent dans l'extracteur et le miel sort des alvéoles.", image: "extraction.jpg" },
     { titre: "Le filtrage", texte: "Le miel est filtré, puis laissé au repos.", image: "filtrage.jpg" },
-    { titre: "La mise en pot", texte: "Chaque pot est rempli, pesé et étiqueté.", image: "pots.jpg" },
+    { titre: "La mise en pot", texte: "Chaque pot est rempli, pesé et étiqueté.", image: "mise-en-pot.jpg", video: "mise-en-pot.mp4" },
   ],
 
   // Coordonnées affichées en bas de page (laisse "" pour masquer une ligne)
