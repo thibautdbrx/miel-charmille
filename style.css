@@ -44,6 +44,12 @@ nav a:last-child { background:var(--mousse); color:var(--sable); font-weight:700
 .reperes dt { font-size:.95rem; }
 .reperes dd { font-weight:700; font-size:1.35rem; line-height:1.25; letter-spacing:-.03em; }
 
+.fb { display:flex; align-items:center; gap:16px; margin:0 12px 10px; padding:14px 18px; border:2px solid var(--mousse); border-radius:18px; color:var(--mousse); text-decoration:none; line-height:1.35; transition:background .3s ease,color .3s ease; }
+.fb svg { flex:none; width:44px; height:44px; padding:8px; border-radius:22px; background:var(--mousse); fill:var(--sable); }
+.fb b { display:block; font-size:1.15rem; letter-spacing:-.02em; }
+.fb:active { background:var(--avoine); }
+.actions .btn { text-align:center; line-height:1.2; }
+
 /* Le pot qui se remplit */
 .recolte { margin-top:20px; }
 .jauge { position:sticky; top:var(--haut); z-index:10; display:flex; align-items:center; gap:20px; margin:0 calc(var(--m) * -1); padding:12px var(--m) 14px; background:var(--sable); border-bottom:1px solid var(--trait); }
@@ -133,6 +139,8 @@ footer { padding:20px 0 24px; color:var(--doux); font-size:.95rem; }
   .reperes div:nth-child(n+3) { grid-column:auto; }
   .reperes div { padding:18px 24px 15px; border-radius:22px; }
   .reperes dd { font-size:1.55rem; }
+  .fb { margin:14px var(--m) 0; padding:16px 24px; border-radius:22px; }
+  .fb:hover { background:var(--avoine); }
   .recolte { display:grid; grid-template-columns:5fr 7fr; gap:clamp(40px,7vw,120px); margin-top:56px; align-items:start; }
   .jauge { top:calc(var(--haut) + 20px); margin:0; padding:20px 0 0; border:0; flex-direction:column; align-items:flex-start; gap:28px; }
   .pot { width:min(310px,25vw); height:min(290px,38vh); margin-top:44px; border-width:6px; border-radius:40px 40px 64px 64px; }

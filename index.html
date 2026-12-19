@@ -8,7 +8,7 @@
   <meta name="description" content="Miel de Lorraine récolté par Régis Debreux, apiculteur amateur à Mont-Saint-Martin. 7 € le pot de 500 g.">
   <link rel="icon" type="image/png" href="images/logo.png">
   <link rel="preload" href="fonts/epilogue.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body data-page="accueil">
 <header class="topbar" id="entete"></header>
@@ -24,6 +24,10 @@
       </div>
     </div>
   </section>
+  <a class="fb" data-facebook>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.8l.5-3.3H14V7.6c0-1 .4-1.7 1.8-1.7h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8V13h2.8v8z"/></svg>
+    <span><b>Suivez-nous sur Facebook</b> Les dernières nouvelles et photos</span>
+  </a>
   <dl id="reperes" class="reperes"></dl>
 
   <section class="section">
@@ -40,11 +44,14 @@
   <section class="wrap section" id="bloc-actus">
     <h2>Dernières nouvelles</h2>
     <div id="liste-actus" data-max="2"></div>
-    <a class="btn second" href="actualites.html">Toutes les actualités</a>
+    <div class="actions">
+      <a class="btn" data-facebook>Voir la page Facebook</a>
+      <a class="btn second" href="actualites.html">Toutes les actualités</a>
+    </div>
   </section>
 </main>
 <footer id="pied"></footer>
 <script src="contenu.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>

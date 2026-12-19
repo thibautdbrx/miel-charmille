@@ -34,6 +34,12 @@
     else $("hero-image").remove();
   }
 
+  // Liens vers la page Facebook (adresse dans contenu.js, « contact »)
+  document.querySelectorAll("[data-facebook]").forEach((a) => {
+    if (!SITE.contact.facebook) return a.remove();
+    a.href = SITE.contact.facebook; a.target = "_blank"; a.rel = "noopener";
+  });
+
   // Repères et étapes
   if ($("reperes")) SITE.reperes.forEach((x) => {
     const d = el("div");
