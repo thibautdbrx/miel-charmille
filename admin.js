@@ -25,7 +25,7 @@
       const diff = (k) => Math.round((fin - jours[n - 1 - k].poids_kg) * 10) / 10;
       return {
         ruche: r + 1,
-        derniere: { t: Date.now() / 1000 - (r === 2 ? 30 * 3600 : 600), poids_kg: fin, temp_c: 6.5 + r, batterie_v: r === 1 ? 3.4 : 3.9 },
+        derniere: { t: Date.now() / 1000 - (r === 2 ? 30 * 3600 : 600), poids_kg: fin, temp_c: 6.5 + r, batterie_v: null },
         variation_24h: diff(1), variation_7j: diff(7), jours,
       };
     });

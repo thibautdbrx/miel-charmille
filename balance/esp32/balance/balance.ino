@@ -1,36 +1,25 @@
-// Balance de ruche : réveil, pesée, envoi en HTTPS, puis veille profonde.
-// Carte : FireBeetle 2 ESP32-E (DFR0654) ou autre ESP32 classique. Bibliothèques : "HX711" (bogde), "OneWire", "DallasTemperature".
+// Balances de ruches : une carte ESP32 sur secteur, un module HX711 par ruche.
+// Pèse chaque ruche, envoie en HTTPS, attend, puis redémarre pour repartir à neuf.
+// Carte : ESP32 DevKit. Bibliothèques : "HX711" (bogde), "OneWire", "DallasTemperature".
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <HX711.h>
 #include <OneWire.h>
 #include <DallasTemperature.h>
-#include <driver/gpio.h>
 #include "config.h"
 #include "certificats.h"
 
-const int PIN_HX711_DT = 25;
-const int PIN_HX711_SCK = 26;
 const int PIN_SONDE = 4;
-const int PIN_BATTERIE = 34;
+const int NB_RUCHES = sizeof(RUCHES) / sizeof(RUCHES[0]);
+const int MINUTES_APRES_ECHEC = 5;
 
-HX711 cellule;
+HX711 cellules[NB_RUCHES];
 OneWire fil(PIN_SONDE);
 DallasTemperature sonde(&fil);
 
-void dormir() {
-  WiFi.disconnect(true);
-  WiFi.mode(WIFI_OFF);
-  // SCK maintenu à l'état haut : le HX711 reste éteint pendant la veille.
-  cellule.power_down();
-  gpio_hold_en((gpio_num_t)PIN_HX711_SCK);
-  esp_sleep_enable_timer_wakeup((uint64_t)MINUTES_VEILLE * 60ULL * 1000000ULL);
-  esp_deep_sleep_start();
-}
-
 // Médiane de 15 lectures : une rafale de vent ou un parasite ne fausse pas la pesée.
-bool lireBrut(long &resultat) {
+bool lireBrut(HX711 &cellule, long &resultat) {
   const int N = 15;
   long v[N];
   for (int i = 0; i < N; i++) {
@@ -69,37 +58,54 @@ bool envoyer(const String &corps) {
   return code == 201;
 }
 
-void setup() {
-  Serial.begin(115200);
-
-  gpio_hold_dis((gpio_num_t)PIN_HX711_SCK);
-  cellule.begin(PIN_HX711_DT, PIN_HX711_SCK);
-  cellule.power_up();
-  delay(500);
-
+// Renvoie true si toutes les pesées réussies ont bien été envoyées.
+bool peserEtEnvoyer() {
   sonde.begin();
   sonde.requestTemperatures();
   float temp = sonde.getTempCByIndex(0);
-  bool tempOk = temp > -50 && temp < 80 && temp != 85.0f;
+  bool tempOk = temp > -50 && temp < 80;
 
-  long brut;
-  if (!lireBrut(brut)) {
-    Serial.println("HX711 muet : vérifie le câblage.");
-    dormir();
+  // Pesées d'abord, Wi-Fi ensuite : la radio éteinte perturbe moins les capteurs.
+  String messages[NB_RUCHES];
+  for (int i = 0; i < NB_RUCHES; i++) {
+    const Ruche &r = RUCHES[i];
+    long brut;
+    if (!lireBrut(cellules[i], brut)) {
+      Serial.printf("Ruche %d : HX711 muet, vérifie le câblage.\n", r.numero);
+      continue;
+    }
+    float poids = (brut - r.tare) / r.facteur;
+    if (tempOk) poids -= r.derive * (temp - TEMP_REFERENCE);
+    messages[i] = "{\"ruche\":" + String(r.numero) + ",\"poids_kg\":" + String(poids, 2);
+    if (tempOk) messages[i] += ",\"temp_c\":" + String(temp, 1);
+    messages[i] += "}";
+    Serial.println(messages[i]);
   }
-  float poids = (brut - TARE) / FACTEUR;
-  if (tempOk) poids -= DERIVE_KG_PAR_DEGRE * (temp - TEMP_REFERENCE);
 
-  String corps = "{\"ruche\":" + String(RUCHE) + ",\"poids_kg\":" + String(poids, 2);
-  if (tempOk) corps += ",\"temp_c\":" + String(temp, 1);
-  if (MESURE_BATTERIE) corps += ",\"batterie_v\":" + String(analogReadMilliVolts(PIN_BATTERIE) * 2 / 1000.0f, 2);
-  corps += "}";
-  Serial.println(corps);
+  if (!connecterWifi()) {
+    Serial.println("Wi-Fi indisponible.");
+    return false;
+  }
+  bool ok = true;
+  for (int i = 0; i < NB_RUCHES; i++) {
+    if (messages[i].length() && !envoyer(messages[i])) ok = false;
+  }
+  return ok;
+}
 
-  if (!connecterWifi()) Serial.println("Wi-Fi indisponible, nouvel essai au prochain réveil.");
-  else if (!envoyer(corps) && !envoyer(corps)) Serial.println("Envoi impossible.");
+void setup() {
+  Serial.begin(115200);
+  for (int i = 0; i < NB_RUCHES; i++) cellules[i].begin(RUCHES[i].dt, RUCHES[i].sck);
+  delay(1000);
 
-  dormir();
+  bool ok = peserEtEnvoyer();
+  WiFi.disconnect(true);
+  WiFi.mode(WIFI_OFF);
+
+  int minutes = ok ? MINUTES_ENTRE_PESEES : MINUTES_APRES_ECHEC;
+  Serial.printf("Prochaine pesée dans %d minutes.\n", minutes);
+  delay((unsigned long)minutes * 60000UL);
+  ESP.restart();
 }
 
 void loop() {}

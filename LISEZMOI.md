@@ -1,9 +1,10 @@
 # Site Miel de la Charmille
 
 Site 100 % statique (HTML/CSS/JS), sans base de données ni serveur.
+Seule exception : le suivi du poids des ruches, qui passera par une petite API externe (voir plus bas).
 
 ## Les pages
-`index.html` (accueil), `miels.html`, `actualites.html`, `apropos.html`, `contact.html`.
+`index.html` (accueil), `miels.html`, `actualites.html`, `apropos.html`, `contact.html`, et `admin.html` (suivi des ruches, hors menu).
 Le menu et le pied de page sont communs et se trouvent dans `script.js` : pour ajouter une page, copie un `.html` existant et ajoute une ligne dans la liste `pages` de `script.js`.
 Tout le contenu reste dans `contenu.js`.
 
@@ -15,13 +16,18 @@ Tout se passe dans **`contenu.js`** : textes, produits, actualités, contact.
 - **Nouvelle vidéo** : soit un lien YouTube (le plus simple, recommandé), soit un petit fichier `.mp4` dans `videos/` (< 50 Mo idéalement).
 - **Nouvelle actualité** : copie un bloc `{ ... }` dans `actualites`, le plus récent en premier.
 - **Étapes « De la ruche au pot » et repères (prix, pot...)** : blocs `etapes` et `reperes`. Si le prix change, modifie-le dans `reperes` ET dans `produits`.
+- **« Une ruche en quelques chiffres »** (page À propos) : bloc `chiffres`.
 - **Miel épuisé** : passe `dispo: true` à `dispo: false`.
 
 Astuce : redimensionne les photos avant (≈ 1200 px de large) pour que le site reste rapide.
 
 ## Suivi des ruches (admin)
-`admin.html` affiche le poids de chaque ruche. La page n'est pas dans le menu : il faut connaître l'adresse.
-Montage, API et mise en service : voir `balance/LISEZMOI.md`.
+`admin.html` affiche le poids et la courbe de chaque ruche. La page n'est pas dans le menu : il faut connaître l'adresse.
+Aperçu avec des données simulées : `admin.html?demo`.
+
+Tant que `balances` est vide dans `contenu.js`, la page indique que les balances ne sont pas branchées.
+- [balance/MATERIEL.md](balance/MATERIEL.md) : ce qu'il faut acheter
+- [balance/LISEZMOI.md](balance/LISEZMOI.md) : mise en ligne de l'API, câblage, réglage
 
 ## Voir le site sur ton ordi
 Double-clique sur `index.html`.
