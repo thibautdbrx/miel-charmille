@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Miel de la Charmille</title>
+  <meta name="theme-color" content="#E8DCC7">
+  <meta name="description" content="Miel de Lorraine récolté par Régis Debreux, apiculteur amateur à Mont-Saint-Martin. 7 € le pot de 500 g.">
+  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="preload" href="fonts/epilogue.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-page="accueil">
+<header class="topbar" id="entete"></header>
+<main>
+  <section class="hero">
+    <img id="hero-image" alt="Cadre de miel éclairé par transparence">
+    <div class="hero-txt">
+      <h1 id="hero-titre"></h1>
+      <p id="hero-texte"></p>
+      <div class="actions">
+        <a class="btn" href="contact.html">Réserver un pot</a>
+        <a class="btn second" href="miels.html">Voir les miels</a>
+      </div>
+    </div>
+  </section>
+  <dl id="reperes" class="reperes"></dl>
+
+  <section class="section">
+    <div class="wrap"><h2>De la ruche au pot</h2></div>
+    <div class="recolte wrap">
+      <div class="jauge" aria-hidden="true">
+        <div id="pot" class="pot"><i></i></div>
+        <p><b id="poids">0</b> g</p>
+      </div>
+      <ol id="etapes" class="etapes"></ol>
+    </div>
+  </section>
+
+  <section class="wrap section" id="bloc-actus">
+    <h2>Dernières nouvelles</h2>
+    <div id="liste-actus" data-max="2"></div>
+    <a class="btn second" href="actualites.html">Toutes les actualités</a>
+  </section>
+</main>
+<footer id="pied"></footer>
+<script src="contenu.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

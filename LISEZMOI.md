@@ -1,0 +1,38 @@
+# Site Miel de la Charmille
+
+Site 100 % statique (HTML/CSS/JS), sans base de données ni serveur.
+
+## Les pages
+`index.html` (accueil), `miels.html`, `actualites.html`, `apropos.html`, `contact.html`.
+Le menu et le pied de page sont communs et se trouvent dans `script.js` : pour ajouter une page, copie un `.html` existant et ajoute une ligne dans la liste `pages` de `script.js`.
+Tout le contenu reste dans `contenu.js`.
+
+La police Epilogue est dans `fonts/` (licence libre OFL) : rien ne dépend d'un service extérieur.
+
+## Modifier le contenu
+Tout se passe dans **`contenu.js`** : textes, produits, actualités, contact.
+- **Nouvelle photo** : mets-la dans `images/`, puis écris son nom dans `contenu.js`.
+- **Nouvelle vidéo** : soit un lien YouTube (le plus simple, recommandé), soit un petit fichier `.mp4` dans `videos/` (< 50 Mo idéalement).
+- **Nouvelle actualité** : copie un bloc `{ ... }` dans `actualites`, le plus récent en premier.
+- **Étapes « De la ruche au pot » et repères (prix, pot...)** : blocs `etapes` et `reperes`. Si le prix change, modifie-le dans `reperes` ET dans `produits`.
+- **Miel épuisé** : passe `dispo: true` à `dispo: false`.
+
+Astuce : redimensionne les photos avant (≈ 1200 px de large) pour que le site reste rapide.
+
+## Voir le site sur ton ordi
+Double-clique sur `index.html`.
+
+## Mettre en ligne (GitHub Pages)
+1. Crée un dépôt GitHub (ex. `miel-charmille`) et envoie-y ces fichiers.
+2. Dépôt → **Settings → Pages** → Source : `Deploy from a branch`, branche `main`, dossier `/ (root)` → Save.
+3. Le site est dispo sur `https://TON-PSEUDO.github.io/miel-charmille/` après ~1 minute.
+4. Chaque modification poussée sur `main` met le site à jour automatiquement.
+   (Tu peux aussi éditer `contenu.js` directement sur github.com avec le bouton crayon ✏️.)
+
+## QR code
+Génère-le à partir de l'adresse finale (ex. qr-code-generator.com, gratuit, choisir « QR statique » donc sans abonnement).
+Si tu prends un nom de domaine plus tard, le QR code restera valable seulement si tu l'as fait avec la bonne adresse :
+pense à **prendre le nom de domaine avant d'imprimer les étiquettes**, ou fais le QR avec le domaine dès maintenant.
+
+## Nom de domaine (plus tard)
+Settings → Pages → Custom domain, puis chez le registrar un enregistrement CNAME vers `TON-PSEUDO.github.io`.

@@ -1,0 +1,172 @@
+// ============================================================
+//  C'EST ICI QUE TU MODIFIES LE CONTENU DU SITE
+//  Modifie les textes entre guillemets "...", sauvegarde, c'est tout.
+//  Les images vont dans le dossier images/, les vidéos dans videos/
+// ============================================================
+
+const SITE = {
+
+  nom: "Miel de la Charmille",
+
+  // Page d'accueil (haut de page)
+  accueil: {
+    titre: "Du miel simple, récolté avec soin.",
+    texte: "Régis Debreux, apiculteur amateur à Mont-Saint-Martin, en Lorraine.",
+    image: "cadre-lumiere.jpg",
+  },
+
+  // Les repères sous la photo d'accueil
+  reperes: [
+    { titre: "Prix", texte: "7 €" },
+    { titre: "Pot", texte: "500 g" },
+    { titre: "Ruchers", texte: "Boismont et Mont-Saint-Martin" },
+    { titre: "Réservation", texte: "Sur Facebook" },
+  ],
+
+  // Les étapes "De la ruche au pot" (page d'accueil)
+  etapes: [
+    { titre: "Les cadres", texte: "Quand les alvéoles sont recouvertes de cire, le miel est prêt.", image: "cadre.jpg" },
+    { titre: "L'extraction", texte: "Les cadres tournent dans l'extracteur et le miel sort des alvéoles.", image: "extraction.jpg" },
+    { titre: "Le filtrage", texte: "Le miel est filtré, puis laissé au repos.", image: "filtrage.jpg" },
+    { titre: "La mise en pot", texte: "Chaque pot est rempli, pesé et étiqueté.", image: "pots.jpg" },
+  ],
+
+  // Coordonnées affichées en bas de page (laisse "" pour masquer une ligne)
+  contact: {
+    texte: "Renseignements et réservations en message privé sur Facebook.",
+    telephone: "",                // ex: "06 12 34 56 78"
+    email: "",                    // ex: "contact@exemple.fr"
+    lieu: "Boismont et Mont-Saint-Martin, en Lorraine",
+    facebook: "https://www.facebook.com/profile.php?id=100072728854078",
+  },
+
+  // ------------------------------------------------------------
+  //  PRODUITS : un bloc { ... }, par miel. Copie-colle pour en ajouter.
+  //  dispo : true = disponible, false = épuisé (affiche "Épuisé")
+  //  image : nom du fichier dans images/ (ou "" pour aucune photo)
+  // ------------------------------------------------------------
+  produits: [
+    {
+      nom: "Miel crémeux",
+      description: "Un miel à la texture onctueuse, qui fond en bouche. Idéal sur une tartine.",
+      prix: "7 € le pot de 500 g",
+      dispo: true,
+      image: "pot-cremeux.jpg",
+    },
+    {
+      nom: "Miel liquide",
+      description: "Un miel fluide et doux, facile à tartiner et à verser. Récolté dans nos ruchers.",
+      prix: "7 € le pot de 500 g",
+      dispo: true,
+      image: "miel-liquide.jpg",
+    },
+    {
+      nom: "Miel cristallisé",
+      description: "Un miel à la texture plus ferme, naturellement cristallisé.",
+      prix: "7 € le pot de 500 g",
+      dispo: true,
+      image: "quatre-pots.jpg",
+    },
+  ],
+
+  // ------------------------------------------------------------
+  //  ACTUALITÉS : le plus récent EN PREMIER.
+  //  Chaque actu peut avoir une photo, une vidéo, ou rien.
+  //   image : "nom-du-fichier.jpg"           (dans images/)
+  //   video : "nom-du-fichier.mp4"           (dans videos/)
+  //        ou un lien YouTube : "https://www.youtube.com/watch?v=XXXXXXXXXXX"
+  // ------------------------------------------------------------
+  actualites: [
+    {
+      date: "2026-09-25",
+      titre: "Le miel d'été 2026 est là",
+      texte: "La récolte d'été est prête, en version crémeuse.",
+      image: "",
+      video: "",
+    },
+    {
+      date: "2026-06-21",
+      titre: "Les pots sont étiquetés",
+      texte: "Dernière étape terminée : le collage des étiquettes, bien au frais dans le sous-sol. Le prix ne change pas : 7 € le pot de 500 g. Renseignements et réservations en message privé sur Facebook.",
+      image: "etiquettes.jpg",
+      video: "",
+    },
+    {
+      date: "2026-06-05",
+      titre: "Une journée avec les écoliers de Mont-Saint-Martin",
+      texte: "Avec les collègues du Rucher École des Trois Rivières, nous avons participé à l'Éco City Raid de la ville. Au programme des ateliers : le cycle de vie de l'abeille, le rôle de la pollinisation et une dégustation de miels locaux. Un beau moment pour sensibiliser les plus jeunes à la protection des pollinisateurs.",
+      image: "atelier-ecole.jpg",
+      video: "",
+    },
+    {
+      date: "2026-05-22",
+      titre: "Belle récolte en perspective",
+      texte: "La saison s'annonce bien au rucher. Merci à toute l'équipe !",
+      image: "ruche.jpg",
+      video: "",
+    },
+    {
+      date: "2026-03-14",
+      titre: "Soirée d'information sur le frelon asiatique",
+      texte: "Une très belle soirée organisée par l'Abeille Lorraine, section de Longwy, avec le Grand Longwy, pour bien préparer le piégeage de printemps. Chaque participant est reparti avec un piège.",
+      image: "piege-frelons.jpg",
+      video: "",
+    },
+    {
+      date: "2025-12-13",
+      titre: "Marché de Noël au parc Brigidi",
+      texte: "Dégustation de miel et discussions autour des abeilles avec les membres du rucher école, à Mont-Saint-Martin.",
+      image: "",
+      video: "",
+    },
+    {
+      date: "2025-07-29",
+      titre: "Merci aux abeilles !",
+      texte: "Une petite douceur sucrée en préparation. Merci pour le coup de main, et surtout merci aux abeilles, qui ont butiné sans relâche pour cette récolte.",
+      image: "",
+      video: "",
+    },
+  ],
+
+  // ------------------------------------------------------------
+  //  À PROPOS
+  // ------------------------------------------------------------
+  apropos: {
+    titre: "Qui sommes-nous ?",
+    image: "rucher.jpg",
+    paragraphes: [
+      "Je m'appelle Régis Debreux et je suis apiculteur amateur à Mont-Saint-Martin, en Lorraine. Mes ruches sont réparties entre Boismont et Mont-Saint-Martin, et je m'en occupe toute l'année pour vous proposer un miel authentique.",
+      "Chaque cadre est extrait à la main, le miel est filtré puis mis en pot, sans additif ni transformation.",
+      "Avec les membres du Rucher École des Trois Rivières, je participe aussi à des animations pour faire découvrir les abeilles et sensibiliser à leur protection.",
+    ],
+  },
+
+  // Les 3 petites cartes "Ce qui rend notre miel unique"
+  valeurs: [
+    { titre: "100 % naturel", texte: "Sans additif, ni conservateur. Juste le fruit du travail des abeilles." },
+    { titre: "Récolté avec soin", texte: "Chaque cadre est extrait à la main avec des techniques douces." },
+    { titre: "Production locale", texte: "Nos ruches sont installées à Boismont et à Mont-Saint-Martin, en Lorraine." },
+  ],
+
+  // ------------------------------------------------------------
+  //  L'APICULTURE EXPLIQUÉE (section repliable)
+  // ------------------------------------------------------------
+  apiculture: [
+    {
+      titre: "Présentation de l'apiculture",
+      paragraphes: [
+        "L'apiculture, c'est l'élevage des abeilles. Elle permet de récolter des produits naturels comme le miel, la cire, la propolis ou la gelée royale.",
+        "Les abeilles vivent en groupe dans une ruche. Au centre, la reine pond les œufs. Les ouvrières nettoient, nourrissent les larves, fabriquent la cire et surtout butinent le nectar des fleurs.",
+        "L'apiculteur veille à la bonne santé des abeilles et ne prend que le miel en trop. Les abeilles jouent aussi un rôle essentiel : elles transportent le pollen et permettent aux plantes de se reproduire.",
+      ],
+    },
+    {
+      titre: "Comment se fait la récolte ?",
+      paragraphes: [
+        "La récolte se fait en été, quand les fleurs ont bien fleuri. L'apiculteur vérifie que les cadres sont pleins et recouverts de cire : c'est le signe que le miel est prêt.",
+        "Les cadres sont emmenés à la miellerie. On retire la fine couche de cire (la désoperculation), puis on les place dans un extracteur : la force centrifuge projette le miel hors des alvéoles.",
+        "Le miel est ensuite filtré, laissé au repos, puis mis en pot. Prêt à être dégusté !",
+      ],
+    },
+  ],
+};
