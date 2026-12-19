@@ -17,8 +17,8 @@ const SITE = {
 
   // Les repères sous la photo d'accueil
   reperes: [
-    { titre: "Prix", texte: "7 €" },
-    { titre: "Pot", texte: "500 g" },
+    { titre: "Le pot de 500 g", texte: "7 €" },
+    { titre: "Les 3 pots", texte: "20 €" },
     { titre: "Ruchers", texte: "Boismont et Mont-Saint-Martin" },
     { titre: "Réservation", texte: "Sur Facebook" },
   ],
@@ -47,27 +47,42 @@ const SITE = {
   // ------------------------------------------------------------
   produits: [
     {
-      nom: "Miel crémeux",
+      nom: "Miel crémeux d'été 2026",
       description: "Un miel à la texture onctueuse, qui fond en bouche. Idéal sur une tartine.",
       prix: "7 € le pot de 500 g",
       dispo: true,
       image: "pot-cremeux.jpg",
     },
     {
-      nom: "Miel liquide",
-      description: "Un miel fluide et doux, facile à tartiner et à verser. Récolté dans nos ruchers.",
+      nom: "Miel crémeux de printemps 2026",
+      description: "La première récolte de l'année, elle aussi en version crémeuse.",
       prix: "7 € le pot de 500 g",
       dispo: true,
-      image: "miel-liquide.jpg",
+      image: "miel-cremeux.jpg",
     },
     {
-      nom: "Miel cristallisé",
-      description: "Un miel à la texture plus ferme, naturellement cristallisé.",
-      prix: "7 € le pot de 500 g",
+      nom: "Rayons de miel d'été 2026",
+      description: "Le miel dans sa cire, tel qu'il sort de la ruche.",
+      prix: "Prix au kg indiqué sur l'étiquette",
       dispo: true,
-      image: "quatre-pots.jpg",
+      image: "rayon.jpg",
     },
   ],
+
+  // Promotion affichée au-dessus des miels (laisse "" pour la masquer)
+  promo: "3 pots de miel crémeux = 20 €",
+
+  // ------------------------------------------------------------
+  //  PAIEMENT (page Réserver)
+  //  wero : numéro de téléphone lié à Wero. Laisse "" pour ne pas
+  //         l'afficher : le site invite alors à le demander sur Facebook.
+  //  paypal : lien de paiement PayPal (laisse "" pour masquer PayPal)
+  // ------------------------------------------------------------
+  paiement: {
+    wero: "",
+    paypal: "https://www.paypal.com/qrcodes/p2pqrc/QGMKTU954NT42",
+    autre: "Le paiement en espèces est aussi possible.",
+  },
 
   // ------------------------------------------------------------
   //  ACTUALITÉS : le plus récent EN PREMIER.

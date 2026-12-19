@@ -92,6 +92,30 @@
     });
   }
 
+  if ($("promo")) { if (SITE.promo) $("promo").textContent = SITE.promo; else $("promo").remove(); }
+
+  // Paiement
+  if ($("moyens") && SITE.paiement) {
+    const P = SITE.paiement;
+    const moyen = (titre, etapes, bouton, href) => {
+      const c = el("article", "moyen");
+      c.appendChild(el("h3", "", titre));
+      const ol = el("ol");
+      etapes.forEach((t) => ol.appendChild(el("li", "", t)));
+      c.appendChild(ol);
+      if (bouton) {
+        const a = el("a", "btn", bouton);
+        a.href = href; a.target = "_blank"; a.rel = "noopener";
+        c.appendChild(a);
+      }
+      $("moyens").appendChild(c);
+    };
+    if (P.paypal) moyen("PayPal", ["Touchez le bouton ci-dessous.", "Saisissez le montant de votre achat.", "Vérifiez le bénéficiaire et confirmez."], "Payer avec PayPal", P.paypal);
+    if (P.wero) moyen("Wero", ["Ouvrez Wero ou votre appli bancaire compatible.", "Saisissez le montant et le " + P.wero + ".", "Vérifiez le bénéficiaire et confirmez."]);
+    else moyen("Wero", ["Demandez-nous le numéro Wero en message privé.", "Ouvrez Wero ou votre appli bancaire compatible.", "Saisissez le montant, vérifiez le bénéficiaire et confirmez."], "Demander le numéro", SITE.contact.facebook);
+    $("paiement-autre").textContent = P.autre || "";
+  }
+
   // Vidéo : fichier local ou YouTube
   function video(src) {
     const yt = src.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([\w-]{11})/);
