@@ -8,6 +8,8 @@
     return e;
   };
   const page = document.body.dataset.page;
+  // Titre d'une fiche : h3 sous un h2 (accueil), h2 directement sous le h1 (autres pages)
+  const titreFiche = (txt) => el(page === "accueil" ? "h3" : "h2", "t3", txt);
 
   // En-tête et pied de page (communs à toutes les pages)
   const pages = [
@@ -20,13 +22,33 @@
   const nav = pages.map(([id, href, label]) =>
     `<a href="${href}"${id === page ? ' class="actif" aria-current="page"' : ""}>${label}</a>`).join("");
   $("entete").innerHTML =
-    `<div class="wrap topbar-in"><a href="index.html" class="brand"><span></span></a><nav aria-label="Pages">${nav}</nav></div>`;
+    `<div class="wrap topbar-in"><a href="index.html" class="brand"><img src="images/logo.svg" alt="" width="44" height="44"><span></span></a><nav aria-label="Pages">${nav}</nav></div>`;
   $("entete").querySelector(".brand span").textContent = SITE.nom;
-  $("pied").innerHTML = `<div class="wrap"></div>`;
-  $("pied").firstChild.textContent = "© " + new Date().getFullYear() + " " + SITE.nom + " · ";
-  const legal = el("a", "", "Mentions légales");
-  legal.href = "mentions-legales.html";
-  $("pied").firstChild.appendChild(legal);
+  const pied = el("div", "wrap pied-in");
+  const lien = (txt, href, dehors) => {
+    const a = el("a", "", txt);
+    a.href = href;
+    if (dehors) { a.target = "_blank"; a.rel = "noopener"; }
+    return a;
+  };
+  const colonne = (titre, contenu) => {
+    const c = el("div"), ul = el("ul");
+    c.appendChild(el("p", "pied-titre", titre));
+    contenu.forEach((x) => { const li = el("li"); li.append(x); ul.appendChild(li); });
+    c.appendChild(ul);
+    pied.appendChild(c);
+  };
+  const C = SITE.contact;
+  colonne(SITE.nom, [SITE.mentions.responsable + ", apiculteur amateur", C.lieu].filter(Boolean));
+  colonne("Le site", pages.slice(1).map(([, href, label]) => lien(label, href)));
+  colonne("Contact", [
+    C.telephone && lien(C.telephone, "tel:" + C.telephone.replace(/\s/g, "")),
+    C.email && lien(C.email, "mailto:" + C.email),
+    C.facebook && lien("Facebook", C.facebook, true),
+    lien("Mentions légales", "mentions-legales.html"),
+  ].filter(Boolean));
+  pied.appendChild(el("p", "copyright", "© " + new Date().getFullYear() + " " + SITE.nom));
+  $("pied").appendChild(pied);
   document.title = document.title.replace("Miel de la Charmille", SITE.nom);
 
   // Accueil
@@ -56,23 +78,28 @@
     $("etapes").appendChild(li);
   });
 
-  // Le pot qui se remplit pendant qu'on fait défiler les étapes (0 à 500 g)
-  if ($("pot")) {
-    const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Animations liées au défilement (tout est affiché d'emblée si l'appareil demande moins d'animations)
+  const calme = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Appelle dessiner(p), p de 0 à 1, pendant que « e » traverse l'écran
+  const suivre = (e, repere, marge, dessiner) => {
     let attente = false;
-    const remplir = () => {
+    const calculer = () => {
       attente = false;
-      const b = $("etapes").getBoundingClientRect(), repere = innerHeight * 0.6;
-      const p = calme ? 1 : Math.min(1, Math.max(0, (repere - b.top) / (b.height - innerHeight * 0.25)));
-      $("pot").style.setProperty("--plein", p);
-      $("poids").textContent = Math.round(p * 500);
+      const b = e.getBoundingClientRect();
+      dessiner(calme ? 1 : Math.min(1, Math.max(0, (innerHeight * repere - b.top) / (b.height - innerHeight * marge))));
     };
-    const demander = () => { if (!attente) { attente = true; requestAnimationFrame(remplir); } };
+    const demander = () => { if (!attente) { attente = true; requestAnimationFrame(calculer); } };
     addEventListener("scroll", demander, { passive: true });
     addEventListener("resize", demander);
-    addEventListener("load", remplir);
-    remplir();
-  }
+    addEventListener("load", calculer);
+    calculer();
+  };
+
+  // Le pot qui se remplit pendant qu'on fait défiler les étapes (0 à 500 g)
+  if ($("pot")) suivre($("etapes"), 0.6, 0.25, (p) => {
+    $("pot").style.setProperty("--plein", p);
+    $("poids").textContent = Math.round(p * 500);
+  });
 
   // Produits
   if ($("liste-produits")) {
@@ -84,12 +111,17 @@
         c.appendChild(img);
       }
       const b = el("div", "card-body");
-      b.appendChild(el("h3", "", p.nom));
+      b.appendChild(titreFiche(p.nom));
       b.appendChild(el("p", "", p.description));
       const foot = el("div", "card-foot");
       foot.appendChild(el("strong", "", p.prix));
       foot.appendChild(el("span", "tag " + (p.dispo ? "ok" : "off"), p.dispo ? "Disponible" : "Épuisé"));
       b.appendChild(foot);
+      if (p.dispo) {
+        const r = lien("Réserver", "contact.html?miel=" + encodeURIComponent(p.nom));
+        r.className = "btn"; r.setAttribute("aria-label", "Réserver : " + p.nom);
+        b.appendChild(r);
+      }
       c.appendChild(b);
       $("liste-produits").appendChild(c);
     });
@@ -144,7 +176,7 @@
       const row = el("article", "actu");
       row.appendChild(el("p", "date", a.date ? fmt(a.date) : ""));
       const txt = el("div");
-      txt.appendChild(el("h3", "", a.titre));
+      txt.appendChild(titreFiche(a.titre));
       txt.appendChild(el("p", "", a.texte));
       row.appendChild(txt);
       if (a.video) row.appendChild(video(a.video));
@@ -195,19 +227,54 @@
 
   // Contact
   if ($("contact-liste")) {
-    const C = SITE.contact;
     $("contact-texte").textContent = C.texte;
-    const add = (label, text, href, blank) => {
+    const add = (label, text, href) => {
       const li = el("li");
       const n = href ? el("a", "", label + text) : el("span", "", label + text);
-      if (href) { n.href = href; if (blank) { n.target = "_blank"; n.rel = "noopener"; } }
+      if (href) n.href = href;
       li.appendChild(n);
       $("contact-liste").appendChild(li);
     };
     if (C.telephone) add("Tél. : ", C.telephone, "tel:" + C.telephone.replace(/\s/g, ""));
     if (C.email) add("Email : ", C.email, "mailto:" + C.email);
     if (C.lieu) add("Ruchers : ", C.lieu);
-    if (C.facebook) add("", "Écrire sur Facebook", C.facebook, true);
+  }
+
+  // Réserver : étapes et message prêt à copier (rien n'est envoyé par le site)
+  if ($("commande")) SITE.commande.forEach((x) => {
+    const li = el("li"), d = el("div");
+    d.appendChild(el("h3", "", x.titre)); d.appendChild(el("p", "", x.texte));
+    li.appendChild(d); $("commande").appendChild(li);
+  });
+  // Le filet de miel qui relie les étapes de la réservation
+  if ($("commande")) suivre($("commande"), 0.75, 0, (p) => $("commande").style.setProperty("--fil", p));
+  if ($("message")) {
+    const choix = new URLSearchParams(location.search).get("miel");
+    const miel = SITE.produits.find((p) => p.nom === choix && p.dispo);
+    $("message").textContent = "Bonjour, je souhaite réserver du miel.\nMiel : " + (miel ? miel.nom : "") + "\nQuantité : ";
+    $("copier").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText($("message").textContent);
+        $("copie-etat").textContent = "Message copié. Collez-le dans la conversation Facebook.";
+      } catch (e) {
+        getSelection().selectAllChildren($("message"));
+        $("copie-etat").textContent = "Le message est sélectionné : copiez-le.";
+      }
+    });
+  }
+
+  // Les alvéoles qui se remplissent (page À propos)
+  if ($("alveoles")) {
+    const cases = [];
+    for (let l = 0; l < 3; l++) for (let c = 0; c < 6 - (l % 2); c++) {
+      const x = 22 + c * 38 + (l % 2) * 19, y = 22 + l * 33;
+      cases.push(`<path d="M${x} ${y - 19}l16.500 9.500v19l-16.500 9.500l-16.500-9.500v-19z"/>`);
+    }
+    $("alveoles").innerHTML = `<svg viewBox="0 0 234 110">${cases.join("")}</svg>`;
+    const alveoles = [...$("alveoles").querySelectorAll("path")];
+    // Ordre de remplissage irrégulier, comme dans un vrai cadre
+    const rang = alveoles.map((_, i) => (i * 7) % alveoles.length);
+    suivre($("alveoles"), 0.95, -0.4, (p) => alveoles.forEach((a, i) => a.classList.toggle("pleine", p * alveoles.length > rang[i])));
   }
 
   // Mentions légales (lignes vides masquées)
@@ -226,6 +293,18 @@
     ligne("Téléphone : ", M.telephone, "tel:" + M.telephone.replace(/\s/g, ""));
     ligne("Email : ", M.email, "mailto:" + M.email);
     ligne("SIRET : ", M.siret);
+  }
+
+  // Apparition douce des blocs situés sous l'écran
+  if (!calme && "IntersectionObserver" in window) {
+    const vus = new IntersectionObserver((entrees) => entrees.forEach((x) => {
+      if (x.isIntersecting) { x.target.classList.remove("cache"); vus.unobserve(x.target); }
+    }), { rootMargin: "0px 0px -6% 0px" });
+    document.querySelectorAll(".card, .etapes li, .actu, .value, .chiffres div, .moyens .moyen").forEach((e) => {
+      if (e.getBoundingClientRect().top < innerHeight) return;
+      e.classList.add("apparait", "cache");
+      vus.observe(e);
+    });
   }
 
 })();

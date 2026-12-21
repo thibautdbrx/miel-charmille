@@ -10,9 +10,9 @@ const SITE = {
 
   // Page d'accueil (haut de page)
   accueil: {
-    titre: "Du miel simple, récolté avec soin.",
-    texte: "Régis Debreux, apiculteur amateur à Mont-Saint-Martin, en Lorraine.",
-    image: "cadre-lumiere.jpg",
+    titre: "Le miel de nos ruches, en Lorraine.",
+    texte: "Récolté et mis en pot par Régis Debreux, apiculteur amateur à Mont-Saint-Martin.",
+    image: "cadre-miel.webp",
   },
 
   // Les repères sous la photo d'accueil
@@ -20,15 +20,23 @@ const SITE = {
     { titre: "Le pot de 500 g", texte: "7 €" },
     { titre: "Les 3 pots", texte: "20 €" },
     { titre: "Ruchers", texte: "Boismont et Mont-Saint-Martin" },
-    { titre: "Réservation", texte: "Sur Facebook" },
+    { titre: "Réservation", texte: "Par message" },
   ],
 
   // Les étapes "De la ruche au pot" (page d'accueil)
   etapes: [
-    { titre: "Les cadres", texte: "Quand les alvéoles sont recouvertes de cire, le miel est prêt.", image: "cadre.jpg" },
-    { titre: "L'extraction", texte: "Les cadres tournent dans l'extracteur et le miel sort des alvéoles.", image: "extraction.jpg" },
-    { titre: "Le filtrage", texte: "Le miel est filtré, puis laissé au repos.", image: "filtrage.jpg" },
-    { titre: "La mise en pot", texte: "Chaque pot est rempli, pesé et étiqueté.", image: "pots.jpg" },
+    { titre: "Les cadres", texte: "Quand les alvéoles sont recouvertes de cire, le miel est prêt.", image: "cadre.webp" },
+    { titre: "L'extraction", texte: "Les cadres tournent dans l'extracteur et le miel sort des alvéoles.", image: "extraction.webp" },
+    { titre: "Le filtrage", texte: "Le miel est filtré, puis laissé au repos.", image: "filtrage.webp" },
+    { titre: "La mise en pot", texte: "Chaque pot est rempli, pesé et étiqueté.", image: "miel-cremeux.webp" },
+  ],
+
+  // "Comment réserver" (page Réserver)
+  commande: [
+    { titre: "Choisissez", texte: "Repérez le miel qui vous plaît et le nombre de pots." },
+    { titre: "Réservez", texte: "Envoyez-nous un message : nous vous confirmons la disponibilité." },
+    { titre: "Retirez", texte: "Nous convenons ensemble du lieu et du moment." },
+    { titre: "Payez", texte: "En espèces, avec PayPal ou avec Wero." },
   ],
 
   // Adresse de l'API des balances, utilisée par admin.html (voir balance/LISEZMOI.md)
@@ -37,7 +45,7 @@ const SITE = {
 
   // Coordonnées affichées en bas de page (laisse "" pour masquer une ligne)
   contact: {
-    texte: "Renseignements et réservations en message privé sur Facebook.",
+    texte: "Une question, une envie de miel ? Écrivez-nous en message privé sur Facebook.",
     telephone: "",                // ex: "06 12 34 56 78"
     email: "",                    // ex: "contact@exemple.fr"
     lieu: "Boismont et Mont-Saint-Martin, en Lorraine",
@@ -68,21 +76,21 @@ const SITE = {
       description: "Un miel à la texture onctueuse, qui fond en bouche. Idéal sur une tartine.",
       prix: "7 € le pot de 500 g",
       dispo: true,
-      image: "pot-cremeux.jpg",
+      image: "pot-ete.webp",
     },
     {
       nom: "Miel crémeux de printemps 2026",
       description: "La première récolte de l'année, elle aussi en version crémeuse.",
       prix: "7 € le pot de 500 g",
       dispo: true,
-      image: "miel-cremeux.jpg",
+      image: "miel-cremeux.webp",
     },
     {
       nom: "Rayons de miel d'été 2026",
       description: "Le miel dans sa cire, tel qu'il sort de la ruche.",
       prix: "Prix au kg indiqué sur l'étiquette",
       dispo: true,
-      image: "rayon.jpg",
+      image: "rayon.webp",
     },
   ],
 
@@ -120,28 +128,28 @@ const SITE = {
       date: "2026-06-21",
       titre: "Les pots sont étiquetés",
       texte: "Dernière étape terminée : le collage des étiquettes, bien au frais dans le sous-sol. Le prix ne change pas : 7 € le pot de 500 g. Renseignements et réservations en message privé sur Facebook.",
-      image: "etiquettes.jpg",
+      image: "etiquettes.webp",
       video: "",
     },
     {
       date: "2026-06-05",
       titre: "Une journée avec les écoliers de Mont-Saint-Martin",
       texte: "Avec les collègues du Rucher École des Trois Rivières, nous avons participé à l'Éco City Raid de la ville. Au programme des ateliers : le cycle de vie de l'abeille, le rôle de la pollinisation et une dégustation de miels locaux. Un beau moment pour sensibiliser les plus jeunes à la protection des pollinisateurs.",
-      image: "atelier-ecole.jpg",
+      image: "atelier-ecole.webp",
       video: "",
     },
     {
       date: "2026-05-22",
       titre: "Belle récolte en perspective",
       texte: "La saison s'annonce bien au rucher. Merci à toute l'équipe !",
-      image: "ruche.jpg",
+      image: "ruche.webp",
       video: "",
     },
     {
       date: "2026-03-14",
       titre: "Soirée d'information sur le frelon asiatique",
       texte: "Une très belle soirée organisée par l'Abeille Lorraine, section de Longwy, avec le Grand Longwy, pour bien préparer le piégeage de printemps. Chaque participant est reparti avec un piège.",
-      image: "piege-frelons.jpg",
+      image: "piege-frelons.webp",
       video: "",
     },
     {
@@ -164,8 +172,8 @@ const SITE = {
   //  À PROPOS
   // ------------------------------------------------------------
   apropos: {
-    titre: "Qui sommes-nous ?",
-    image: "rucher.jpg",
+    titre: "Qui suis-je ?",
+    image: "rucher.webp",
     paragraphes: [
       "Je m'appelle Régis Debreux et je suis apiculteur amateur à Mont-Saint-Martin, en Lorraine. Mes ruches sont réparties entre Boismont et Mont-Saint-Martin, et je m'en occupe toute l'année pour vous proposer un miel authentique.",
       "Chaque cadre est extrait à la main, le miel est filtré puis mis en pot, sans additif ni transformation.",
@@ -203,7 +211,7 @@ const SITE = {
     {
       titre: "Comment se fait la récolte ?",
       paragraphes: [
-        "La récolte se fait en été, quand les fleurs ont bien fleuri. L'apiculteur vérifie que les cadres sont pleins et recouverts de cire : c'est le signe que le miel est prêt.",
+        "La récolte se fait au printemps et en été, après les grandes floraisons. L'apiculteur vérifie que les cadres sont pleins et recouverts de cire : c'est le signe que le miel est prêt.",
         "Les cadres sont emmenés à la miellerie. On retire la fine couche de cire (la désoperculation), puis on les place dans un extracteur : la force centrifuge projette le miel hors des alvéoles.",
         "Le miel est ensuite filtré, laissé au repos, puis mis en pot. Prêt à être dégusté !",
       ],

@@ -20,6 +20,11 @@ Tout se passe dans **`contenu.js`** : textes, produits, actualités, contact.
 - **Mentions légales** : bloc `mentions` (adresse, téléphone et email à remplir). Si tu ajoutes une vidéo YouTube, des statistiques ou une carte, la partie « Données personnelles » de `mentions-legales.html` est à revoir.
 - **Miel épuisé** : passe `dispo: true` à `dispo: false`.
 
+- **« Comment réserver »** (page Réserver) : bloc `commande`.
+- **Titre de l'accueil** : si tu changes `accueil`, change aussi le même texte dans `index.html` (il s'affiche avant le chargement du script).
+
+Les photos du site sont en `.webp` (plus légères), mais un `.jpg` marche aussi. `images/partage.jpg` est l'aperçu affiché quand on partage le site.
+
 Astuce : redimensionne les photos avant (≈ 1200 px de large) pour que le site reste rapide.
 
 ## Suivi des ruches (admin)
@@ -46,4 +51,6 @@ Si tu prends un nom de domaine plus tard, le QR code restera valable seulement s
 pense à **prendre le nom de domaine avant d'imprimer les étiquettes**, ou fais le QR avec le domaine dès maintenant.
 
 ## Nom de domaine (plus tard)
+Le site est aujourd'hui sur `https://thibautdebreux.fr/miel-charmille/`. En cas de changement, remplace cette adresse dans les fichiers `.html` et dans `sitemap.xml`.
+
 Settings → Pages → Custom domain, puis chez le registrar un enregistrement CNAME vers `TON-PSEUDO.github.io`.

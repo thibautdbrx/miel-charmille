@@ -6,31 +6,46 @@
   <title>Miel de la Charmille</title>
   <meta name="theme-color" content="#E8DCC7">
   <meta name="description" content="Miel de Lorraine récolté par Régis Debreux, apiculteur amateur à Mont-Saint-Martin. 7 € le pot de 500 g.">
-  <link rel="icon" type="image/png" href="images/logo.png">
+  <link rel="canonical" href="https://thibautdebreux.fr/miel-charmille/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Miel de la Charmille">
+  <meta property="og:title" content="Miel de la Charmille">
+  <meta property="og:description" content="Miel de Lorraine récolté par Régis Debreux, apiculteur amateur à Mont-Saint-Martin. 7 € le pot de 500 g.">
+  <meta property="og:url" content="https://thibautdebreux.fr/miel-charmille/">
+  <meta property="og:image" content="https://thibautdebreux.fr/miel-charmille/images/partage.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <link rel="apple-touch-icon" href="images/icone.png">
   <link rel="preload" href="fonts/epilogue.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"LocalBusiness","name":"Miel de la Charmille","description":"Miel de Lorraine récolté par Régis Debreux, apiculteur amateur.","url":"https://thibautdebreux.fr/miel-charmille/","image":"https://thibautdebreux.fr/miel-charmille/images/partage.jpg","logo":"https://thibautdebreux.fr/miel-charmille/images/icone.png","founder":{"@type":"Person","name":"Régis Debreux"},"address":{"@type":"PostalAddress","addressLocality":"Mont-Saint-Martin","addressRegion":"Grand Est","addressCountry":"FR"},"sameAs":["https://www.facebook.com/profile.php?id=100072728854078"]}
+  </script>
 </head>
 <body data-page="accueil">
 <header class="topbar" id="entete"></header>
 <main>
+  <noscript><p class="wrap">Ce site a besoin de JavaScript pour s'afficher. Pour réserver du miel, écrivez-nous sur <a href="https://www.facebook.com/profile.php?id=100072728854078">Facebook</a>.</p></noscript>
   <section class="hero">
-    <img id="hero-image" alt="Cadre de miel éclairé par transparence">
+    <img id="hero-image" src="images/cadre-miel.webp" alt="Cadre de miel éclairé par transparence" fetchpriority="high">
     <div class="hero-txt">
-      <h1 id="hero-titre"></h1>
-      <p id="hero-texte"></p>
+      <h1 id="hero-titre">Le miel de nos ruches, en Lorraine.</h1>
+      <p id="hero-texte">Récolté et mis en pot par Régis Debreux, apiculteur amateur à Mont-Saint-Martin.</p>
       <div class="actions">
         <a class="btn" href="contact.html">Réserver un pot</a>
         <a class="btn second" href="miels.html">Voir les miels</a>
       </div>
     </div>
   </section>
-  <a class="fb" data-facebook>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.8l.5-3.3H14V7.6c0-1 .4-1.7 1.8-1.7h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8V13h2.8v8z"/></svg>
-    <span><b>Suivez-nous sur Facebook</b> Les dernières nouvelles et photos</span>
-  </a>
   <dl id="reperes" class="reperes"></dl>
 
-  <section class="section">
+  <section class="wrap section" id="nos-miels">
+    <h2>Nos miels</h2>
+    <div id="liste-produits" class="produits"></div>
+  </section>
+
+  <section class="section suite">
     <div class="wrap"><h2>De la ruche au pot</h2></div>
     <div class="recolte wrap">
       <div class="jauge" aria-hidden="true">
@@ -41,17 +56,20 @@
     </div>
   </section>
 
-  <section class="wrap section" id="bloc-actus">
+  <section class="wrap section suite" id="bloc-actus">
     <h2>Dernières nouvelles</h2>
     <div id="liste-actus" data-max="2"></div>
     <div class="actions">
-      <a class="btn" data-facebook>Voir la page Facebook</a>
       <a class="btn second" href="actualites.html">Toutes les actualités</a>
     </div>
   </section>
+  <a class="fb" data-facebook>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.8l.5-3.3H14V7.6c0-1 .4-1.7 1.8-1.7h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8V13h2.8v8z"/></svg>
+    <span><b>Suivez-nous sur Facebook</b> Les dernières nouvelles et photos</span>
+  </a>
 </main>
 <footer id="pied"></footer>
-<script src="contenu.js?v=5"></script>
-<script src="script.js?v=5"></script>
+<script src="contenu.js?v=6"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
