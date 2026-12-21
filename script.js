@@ -23,7 +23,10 @@
     `<div class="wrap topbar-in"><a href="index.html" class="brand"><span></span></a><nav aria-label="Pages">${nav}</nav></div>`;
   $("entete").querySelector(".brand span").textContent = SITE.nom;
   $("pied").innerHTML = `<div class="wrap"></div>`;
-  $("pied").firstChild.textContent = "© " + new Date().getFullYear() + " " + SITE.nom;
+  $("pied").firstChild.textContent = "© " + new Date().getFullYear() + " " + SITE.nom + " · ";
+  const legal = el("a", "", "Mentions légales");
+  legal.href = "mentions-legales.html";
+  $("pied").firstChild.appendChild(legal);
   document.title = document.title.replace("Miel de la Charmille", SITE.nom);
 
   // Accueil
@@ -205,6 +208,24 @@
     if (C.email) add("Email : ", C.email, "mailto:" + C.email);
     if (C.lieu) add("Ruchers : ", C.lieu);
     if (C.facebook) add("", "Écrire sur Facebook", C.facebook, true);
+  }
+
+  // Mentions légales (lignes vides masquées)
+  if ($("mentions-editeur")) {
+    const M = SITE.mentions;
+    const ligne = (label, texte, href) => {
+      if (!texte) return;
+      const p = el("p", "", label);
+      const v = el(href ? "a" : "span", "", texte);
+      if (href) v.href = href;
+      p.appendChild(v);
+      $("mentions-editeur").appendChild(p);
+    };
+    ligne("Nom : ", M.responsable);
+    ligne("Adresse : ", M.adresse);
+    ligne("Téléphone : ", M.telephone, "tel:" + M.telephone.replace(/\s/g, ""));
+    ligne("Email : ", M.email, "mailto:" + M.email);
+    ligne("SIRET : ", M.siret);
   }
 
 })();

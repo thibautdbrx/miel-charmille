@@ -4,7 +4,7 @@ Site 100 % statique (HTML/CSS/JS), sans base de données ni serveur.
 Seule exception : le suivi du poids des ruches, qui passera par une petite API externe (voir plus bas).
 
 ## Les pages
-`index.html` (accueil), `miels.html`, `actualites.html`, `apropos.html`, `contact.html`, et `admin.html` (suivi des ruches, hors menu).
+`index.html` (accueil), `miels.html`, `actualites.html`, `apropos.html`, `contact.html`, `mentions-legales.html` (lien en bas de page) et `admin.html` (suivi des ruches, hors menu).
 Le menu et le pied de page sont communs et se trouvent dans `script.js` : pour ajouter une page, copie un `.html` existant et ajoute une ligne dans la liste `pages` de `script.js`.
 Tout le contenu reste dans `contenu.js`.
 
@@ -17,6 +17,7 @@ Tout se passe dans **`contenu.js`** : textes, produits, actualités, contact.
 - **Nouvelle actualité** : copie un bloc `{ ... }` dans `actualites`, le plus récent en premier.
 - **Étapes « De la ruche au pot » et repères (prix, pot...)** : blocs `etapes` et `reperes`. Si le prix change, modifie-le dans `reperes` ET dans `produits`.
 - **« Une ruche en quelques chiffres »** (page À propos) : bloc `chiffres`.
+- **Mentions légales** : bloc `mentions` (adresse, téléphone et email à remplir). Si tu ajoutes une vidéo YouTube, des statistiques ou une carte, la partie « Données personnelles » de `mentions-legales.html` est à revoir.
 - **Miel épuisé** : passe `dispo: true` à `dispo: false`.
 
 Astuce : redimensionne les photos avant (≈ 1200 px de large) pour que le site reste rapide.

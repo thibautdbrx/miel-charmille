@@ -45,6 +45,19 @@ const SITE = {
   },
 
   // ------------------------------------------------------------
+  //  MENTIONS LÉGALES (page mentions-legales.html, lien en bas de page)
+  //  Une ligne laissée à "" n'est pas affichée. Comme le site propose
+  //  du miel à la vente, adresse, téléphone et email sont à remplir.
+  // ------------------------------------------------------------
+  mentions: {
+    responsable: "Régis Debreux",
+    adresse: "",                  // À COMPLÉTER, ex: "1 rue des Tilleuls, 54350 Mont-Saint-Martin"
+    telephone: "",                // À COMPLÉTER, ex: "06 12 34 56 78"
+    email: "",                    // À COMPLÉTER, ex: "contact@exemple.fr"
+    siret: "",                    // s'il y en a un
+  },
+
+  // ------------------------------------------------------------
   //  PRODUITS : un bloc { ... }, par miel. Copie-colle pour en ajouter.
   //  dispo : true = disponible, false = épuisé (affiche "Épuisé")
   //  image : nom du fichier dans images/ (ou "" pour aucune photo)
