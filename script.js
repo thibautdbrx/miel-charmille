@@ -22,7 +22,7 @@
   const nav = pages.map(([id, href, label]) =>
     `<a href="${href}"${id === page ? ' class="actif" aria-current="page"' : ""}>${label}</a>`).join("");
   $("entete").innerHTML =
-    `<div class="wrap topbar-in"><a href="index.html" class="brand"><img src="images/logo.svg" alt="" width="44" height="44"><span></span></a><nav aria-label="Pages">${nav}</nav></div>`;
+    `<div class="wrap topbar-in"><a href="index.html" class="brand"><img src="images/logo.svg" alt="" width="44" height="44"><span></span></a><nav aria-label="Pages">${nav}</nav><a class="fb-rond" data-facebook aria-label="Notre page Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-8h2.8l.5-3.3H14V7.6c0-1 .4-1.7 1.8-1.7h1.7V3.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H8V13h2.8v8z"/></svg></a></div>`;
   $("entete").querySelector(".brand span").textContent = SITE.nom;
   const pied = el("div", "wrap pied-in");
   const lien = (txt, href, dehors) => {
@@ -127,7 +127,22 @@
     });
   }
 
-  if ($("promo")) { if (SITE.promo) $("promo").textContent = SITE.promo; else $("promo").remove(); }
+  if ($("promo")) {
+    if (SITE.promo) {
+      $("promo").appendChild(el("span", "", SITE.promo));
+      // Autant de petits pots que le nombre au début de la promo (« 3 pots... »), remplis l'un après l'autre
+      const n = Math.min(5, parseInt(SITE.promo, 10) || 0);
+      const pots = el("span", "petits-pots");
+      pots.setAttribute("aria-hidden", "true");
+      for (let i = 0; i < n; i++) {
+        const pot = el("span", "pot");
+        pot.style.setProperty("--rang", i);
+        pot.appendChild(el("i"));
+        pots.appendChild(pot);
+      }
+      if (n) $("promo").appendChild(pots);
+    } else $("promo").remove();
+  }
 
   // Paiement
   if ($("moyens") && SITE.paiement) {

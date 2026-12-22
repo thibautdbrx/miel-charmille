@@ -45,10 +45,14 @@ nav a:last-child { background:var(--brun); color:var(--sable); font-weight:700; 
 .reperes dt { font-size:.95rem; }
 .reperes dd { font-weight:700; font-size:1.35rem; line-height:1.25; letter-spacing:-.03em; }
 
-.fb { display:flex; align-items:center; gap:16px; margin:0 12px 10px; padding:14px 18px; border:2px solid var(--brun); border-radius:18px; color:var(--brun); text-decoration:none; line-height:1.35; transition:background .3s ease,color .3s ease; }
-.fb svg { flex:none; width:44px; height:44px; padding:8px; border-radius:22px; background:var(--brun); fill:var(--sable); }
+.fb { display:flex; align-items:center; gap:16px; margin:10px 12px 0; padding:18px; border:2px solid var(--brun); border-radius:18px; background:var(--brun); color:var(--sable); text-decoration:none; line-height:1.35; transition:background .3s ease,color .3s ease; }
+.fb svg { flex:none; width:44px; height:44px; padding:8px; border-radius:22px; background:var(--sable); fill:var(--brun); }
 .fb b { display:block; font-size:1.15rem; letter-spacing:-.02em; }
-.fb:active { background:var(--avoine); }
+.fb:active { background:var(--encre); }
+.fb-voir { display:none; }
+.titre + .fb { margin:0 var(--m) 28px; }
+.fb-rond { flex:none; display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:22px; background:var(--brun); transition:background .3s ease; }
+.fb-rond svg { width:26px; height:26px; fill:var(--sable); }
 .actions .btn { text-align:center; line-height:1.2; }
 
 /* Le pot qui se remplit */
@@ -182,6 +186,15 @@ details p { color:var(--doux); max-width:38em; padding-bottom:16px; }
 .card img { transition:scale .6s ease; }
 @keyframes bourdonne { 25% { rotate:-7deg; } 75% { rotate:7deg; } }
 
+/* Les petits pots de la promo (page Miels) */
+.promo { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.petits-pots { flex:none; display:flex; gap:8px; }
+.petits-pots .pot { width:30px; height:30px; margin:7px 0 3px; border-width:2.5px; border-radius:6px 6px 9px 9px; }
+.petits-pots .pot::before { left:0; right:0; top:-9px; height:6px; border-radius:2px; }
+.petits-pots .pot i { inset:2px; border-radius:2px 2px 5px 5px; }
+.petits-pots .pot i::after { transform:none; animation:remplit 1.1s cubic-bezier(.4,0,.3,1) calc(.4s + var(--rang) * .7s) backwards; }
+@keyframes remplit { from { transform:translateY(100%); } }
+
 /* Comment réserver */
 .commande { --fil:0; position:relative; }
 .commande::before, .commande::after { content:""; position:absolute; left:16px; top:18px; bottom:50px; width:4px; border-radius:2px; background:var(--trait); }
@@ -200,7 +213,6 @@ details p { color:var(--doux); max-width:38em; padding-bottom:16px; }
 .reserver .btn + .btn { margin-top:10px; }
 
 footer { margin-top:32px; padding:36px 0 28px; border-top:1px solid var(--trait); color:var(--doux); font-size:.95rem; }
-main > .fb:last-child { margin-bottom:16px; }
 .pied-in { display:grid; gap:24px; }
 .pied-in ul { list-style:none; }
 .pied-in li { padding:4px 0; }
@@ -236,8 +248,13 @@ main > .fb:last-child { margin-bottom:16px; }
   .reperes div:nth-child(n+3) { grid-column:auto; }
   .reperes div { padding:18px 24px 15px; border-radius:22px; }
   .reperes dd { font-size:1.55rem; }
-  .fb { margin:14px var(--m) 0; padding:16px 24px; border-radius:22px; }
-  .fb:hover { background:var(--avoine); }
+  .fb { margin:14px var(--m) 0; padding:22px 26px; border-radius:22px; }
+  .fb b { font-size:1.45rem; }
+  .fb:hover, .fb-rond:hover { background:var(--encre); }
+  .fb-voir { display:block; flex:none; margin-left:auto; padding:13px 26px 10px; border-radius:24px; background:var(--sable); color:var(--brun); font-weight:700; }
+  .titre + .fb { margin-bottom:44px; }
+  .brand { margin-right:auto; }
+  .fb-rond { margin-left:12px; }
   .recolte { display:grid; grid-template-columns:5fr 7fr; gap:clamp(40px,7vw,120px); margin-top:56px; align-items:start; }
   .jauge { top:calc(var(--haut) + 20px); margin:0; padding:20px 0 0; border:0; flex-direction:column; align-items:flex-start; gap:28px; }
   .pot { width:min(310px,25vw); height:min(290px,38vh); margin-top:44px; border-width:6px; border-radius:40px 40px 64px 64px; }
@@ -283,4 +300,5 @@ main > .fb:last-child { margin-bottom:16px; }
   .contact { align-items:flex-start; gap:12px; }
   .contact a { padding:3px 34px 0; }
 }
-@media (prefers-reduced-motion:reduce) { * { transition:none !important; animation:none !important; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; } }
+@media (min-width:821px) and (max-width:940px) { nav { gap:2px; } nav a { padding:3px 11px 0; } nav a:last-child { padding:3px 18px 0; } }
