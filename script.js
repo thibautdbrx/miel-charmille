@@ -4,7 +4,8 @@
   const el = (tag, cls, txt) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
-    if (txt !== undefined) e.textContent = txt;
+    // Espace insécable avant la ponctuation double, pour ne jamais l'isoler en début de ligne
+    if (txt !== undefined) e.textContent = String(txt).replace(/ ([?!:;€])/g, "\u00a0$1");
     return e;
   };
   const page = document.body.dataset.page;
@@ -187,10 +188,10 @@
     const max = parseInt($("liste-actus").dataset.max || "0", 10);
     const liste = max ? SITE.actualites.slice(0, max) : SITE.actualites;
     const fmt = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-    liste.forEach((a) => {
+    liste.forEach((a, i) => {
       const row = el("article", "actu");
-      row.appendChild(el("p", "date", a.date ? fmt(a.date) : ""));
-      const txt = el("div");
+      const txt = el("div", "actu-txt");
+      if (a.date) txt.appendChild(el("p", "date", fmt(a.date)));
       txt.appendChild(titreFiche(a.titre));
       txt.appendChild(el("p", "", a.texte));
       row.appendChild(txt);
@@ -199,7 +200,13 @@
         const img = el("img", "media");
         img.src = "images/" + a.image; img.alt = a.titre; img.loading = "lazy";
         row.appendChild(img);
-      } else row.classList.add("solo");
+      } else {
+        // Sans photo : une abeille dessinée (claire sur la carte brune)
+        row.classList.add("solo");
+        const abeille = el("img", "actu-abeille");
+        abeille.src = i % 5 === 4 ? "images/logo-clair.svg" : "images/logo.svg"; abeille.alt = "";
+        row.appendChild(abeille);
+      }
       $("liste-actus").appendChild(row);
     });
     if (!liste.length) {
@@ -263,19 +270,92 @@
   });
   // Le filet de miel qui relie les étapes de la réservation
   if ($("commande")) suivre($("commande"), 0.75, 0, (p) => $("commande").style.setProperty("--fil", p));
-  if ($("message")) {
-    const choix = new URLSearchParams(location.search).get("miel");
-    const miel = SITE.produits.find((p) => p.nom === choix && p.dispo);
-    $("message").textContent = "Bonjour, je souhaite réserver du miel.\nMiel : " + (miel ? miel.nom : "") + "\nQuantité : ";
-    $("copier").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText($("message").textContent);
-        $("copie-etat").textContent = "Message copié. Collez-le dans la conversation Facebook.";
-      } catch (e) {
-        getSelection().selectAllChildren($("message"));
-        $("copie-etat").textContent = "Le message est sélectionné : copiez-le.";
-      }
+  // Composer sa réservation : quantités, total et message. Rien n'est envoyé par le site.
+  if ($("choix")) {
+    const dispo = SITE.produits.filter((p) => p.dispo);
+    const quantites = dispo.map(() => 0);
+    const demande = dispo.findIndex((p) => p.nom === new URLSearchParams(location.search).get("miel"));
+    if (demande >= 0) quantites[demande] = 1;
+    const euros = (v) => v.toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) + " €";
+    const lot = SITE.lot && SITE.lot.nombre > 0 ? SITE.lot : null;
+    const lignes = dispo.map((p, i) => {
+      const l = el("div", "ligne");
+      if (p.image) { const img = el("img"); img.src = "images/" + p.image; img.alt = ""; l.appendChild(img); }
+      const d = el("div");
+      d.appendChild(el("h3", "", p.nom)); d.appendChild(el("p", "", p.prix));
+      l.appendChild(d);
+      const pas = el("div", "pas"), nb = el("output", "", "0");
+      const bouton = (signe, nom, delta) => {
+        const b = el("button", signe);
+        b.type = "button"; b.setAttribute("aria-label", nom + " : " + p.nom);
+        b.addEventListener("click", () => { quantites[i] = Math.min(99, Math.max(0, quantites[i] + delta)); afficher(); });
+        return b;
+      };
+      const moins = bouton("moins", "Retirer un", -1), plus = bouton("plus", "Ajouter un", 1);
+      pas.append(moins, nb, plus);
+      l.appendChild(pas);
+      $("choix").appendChild(l);
+      return { l, nb, moins };
     });
+    const afficher = () => {
+      let total = 0, pots = 0, enLot = 0, auPoids = false, sansLot = 0;
+      const texte = [];
+      dispo.forEach((p, i) => {
+        const q = quantites[i];
+        lignes[i].nb.textContent = q;
+        lignes[i].moins.disabled = !q;
+        lignes[i].l.classList.toggle("choisi", q > 0);
+        if (!q) return;
+        texte.push("- " + q + " × " + p.nom);
+        if (!p.prixPot) { auPoids = true; return; }
+        pots += q; sansLot += q * p.prixPot;
+        if (lot && p.lot) enLot += q; else total += q * p.prixPot;
+      });
+      if (lot) {
+        // Les lots remplacent les pots les plus chers ; le reste est compté à l'unité
+        const prix = [];
+        dispo.forEach((p, i) => { if (p.prixPot && p.lot) for (let k = 0; k < quantites[i]; k++) prix.push(p.prixPot); });
+        prix.sort((x, y) => y - x);
+        const lots = Math.floor(enLot / lot.nombre);
+        total += lots * lot.prix + prix.slice(lots * lot.nombre).reduce((s, x) => s + x, 0);
+      }
+      const vide = !texte.length;
+      $("message").textContent = vide
+        ? "Bonjour, je souhaite réserver du miel."
+        : "Bonjour, je souhaite réserver :\n" + texte.join("\n") + (pots ? "\nTotal estimé : " + euros(total) + (auPoids ? " + rayons au poids" : "") : "") + "\nMerci !";
+      $("total").textContent = !pots && auPoids ? "Au poids" : euros(total);
+      $("total").parentNode.hidden = vide;
+      const notes = vide ? ["Ajoutez un miel pour compléter le message."] : [];
+      if (sansLot > total) notes.push("Offre appliquée : " + euros(sansLot - total) + " de moins.");
+      else if (lot && enLot && enLot % lot.nombre === lot.nombre - 1) notes.push("Encore un pot et l'offre s'applique : " + SITE.promo + ".");
+      if (auPoids) notes.push("Les rayons sont vendus au poids : leur prix s'ajoute.");
+      $("total-note").textContent = notes.join(" ");
+      $("copie-etat").textContent = "";
+      liensDirects();
+    };
+    // Dès qu'un téléphone ou un email est rempli dans contenu.js, le message peut partir directement
+    const liensDirects = () => {
+      const corps = encodeURIComponent($("message").textContent);
+      $("autres-envois").replaceChildren(...[
+        C.telephone && ["Envoyer par SMS", "sms:" + C.telephone.replace(/\s/g, "") + "?&body=" + corps],
+        C.email && ["Envoyer par email", "mailto:" + C.email + "?subject=" + encodeURIComponent("Réservation de miel") + "&body=" + corps],
+      ].filter(Boolean).map(([txt, href]) => { const a = lien(txt, href); a.className = "btn second"; return a; }));
+    };
+    // Copie immédiate, pour marcher même quand Facebook s'ouvre dans la foulée
+    const copier = () => {
+      const zone = el("textarea");
+      zone.value = $("message").textContent;
+      zone.style.cssText = "position:fixed;top:0;opacity:0"; zone.readOnly = true;
+      document.body.appendChild(zone); zone.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { /* géré ci-dessous */ }
+      zone.remove();
+      if (!ok) getSelection().selectAllChildren($("message"));
+      $("copie-etat").textContent = ok ? "Message copié. Collez-le dans la conversation Facebook." : "Le message est sélectionné : copiez-le.";
+    };
+    $("copier").addEventListener("click", () => { copier(); $("copier").focus({ preventScroll: true }); });
+    $("envoyer").addEventListener("click", copier);
+    afficher();
   }
 
   // Les alvéoles qui se remplissent (page À propos)
@@ -291,6 +371,213 @@
     const rang = alveoles.map((_, i) => (i * 7) % alveoles.length);
     suivre($("alveoles"), 0.95, -0.4, (p) => alveoles.forEach((a, i) => a.classList.toggle("pleine", p * alveoles.length > rang[i])));
   }
+
+  // L'année au rucher : la courbe de la colonie et le texte du mois
+  if ($("mois")) {
+    const A = SITE.annee, L = 600, H = 200, max = Math.max(...A.map((m) => m.abeilles));
+    const px = (i) => i * L / (A.length - 1), py = (v) => H - 6 - v / max * (H - 44);
+    // Courbe lisse passant par chaque mois, sans jamais dépasser les valeurs
+    const Y = A.map((m) => py(m.abeilles)), pas = px(1);
+    const pente = Y.map((_, i) => {
+      const g = Y[i] - Y[i - 1], d = Y[i + 1] - Y[i];
+      return g * d > 0 ? 2 * g * d / (g + d) : 0;
+    });
+    let trace = `M0 ${Y[0]}`;
+    for (let i = 1; i < Y.length; i++) trace += ` C${px(i - 1) + pas / 3} ${Y[i - 1] + pente[i - 1] / 3} ${px(i) - pas / 3} ${Y[i] - pente[i] / 3} ${px(i)} ${Y[i]}`;
+    $("courbe").innerHTML = `<svg viewBox="0 0 ${L} ${H}" preserveAspectRatio="none"><defs><clipPath id="passe"><rect id="passe-r" width="${L}" height="${H}"/></clipPath></defs>
+      <path class="fond" d="${trace} V${H} H0Z"/><path class="miel" d="${trace} V${H} H0Z" clip-path="url(#passe)"/></svg><img id="abeille" src="images/logo-clair.svg" alt="">`;
+    A.forEach((m) => $("annee-axe").appendChild(el("span", "", m.mois[0])));
+    const actuel = new Date().getMonth();
+    const montrer = (i) => {
+      const m = A[i];
+      $("mois-nom").textContent = m.mois;
+      $("mois-actuel").hidden = i !== actuel;
+      $("mois-titre").textContent = m.titre;
+      $("mois-detail").textContent = m.texte;
+      $("mois-abeilles").textContent = m.abeilles.toLocaleString("fr-FR");
+      $("mois").setAttribute("aria-valuetext", m.mois);
+      $("passe-r").style.transform = `scaleX(${i / (A.length - 1)})`;
+      $("abeille").style.left = i / (A.length - 1) * 100 + "%";
+      $("abeille").style.top = py(m.abeilles) / H * 100 + "%";
+      [...$("annee-axe").children].forEach((s, k) => s.classList.toggle("actif", k === i));
+    };
+    $("mois").value = actuel;
+    $("mois").addEventListener("input", () => montrer(+$("mois").value));
+    montrer(actuel);
+  }
+
+  // Schéma à explorer : une liste de boutons et un dessin dont les zones [data-i] se répondent
+  const explorer = (liste, dessin) => {
+    let parties = {};
+    const ouvrir = (id) => {
+      Object.entries(parties).forEach(([k, q]) => {
+        q.b.setAttribute("aria-expanded", k === id); q.p.hidden = k !== id; q.d.classList.toggle("ouverte", k === id);
+      });
+      dessin.querySelectorAll("[data-i]").forEach((g) => {
+        g.classList.toggle("choisie", g.dataset.i === id); g.classList.toggle("muette", !parties[g.dataset.i]);
+      });
+    };
+    dessin.addEventListener("click", (e) => {
+      const g = e.target.closest("[data-i]");
+      if (!g || !parties[g.dataset.i]) return;
+      ouvrir(g.dataset.i);
+      // Sur téléphone, le texte est sous le dessin : on l'amène à l'écran
+      parties[g.dataset.i].d.scrollIntoView({ block: "nearest", behavior: calme ? "auto" : "smooth" });
+    });
+    // entrees : [identifiant, nom, texte] ; choisie : identifiant ouvert au départ
+    return (entrees, choisie) => {
+      parties = {}; liste.replaceChildren();
+      entrees.forEach(([id, nom, texte]) => {
+        const d = el("div", "partie"), b = el("button", "", nom), p = el("p", "", texte);
+        b.type = "button"; p.id = liste.id + "-" + id; b.setAttribute("aria-controls", p.id);
+        b.addEventListener("click", () => ouvrir(id));
+        d.append(b, p); liste.appendChild(d);
+        parties[id] = { d, b, p };
+      });
+      ouvrir(choisie);
+    };
+  };
+
+  // La ruche à explorer : chaque partie est un bouton, le dessin suit
+  if ($("ruche-dessin")) {
+    // [hauteur, débord, classe] de haut en bas
+    const formes = [[30, 12, "toit"], [10, 0, "plateau"], [62, 0, "hausse"], [7, 0, "grille"], [104, 0, "corps"], [20, 8, "plancher"]];
+    const X = 60, W = 250, PX = 62, PY = 34, ecart = 34;
+    let y = 60;
+    const dessins = formes.map(([h, d, c]) => {
+      const x = X - d, w = W + 2 * d, g = [];
+      g.push(`<path class="dessus" d="M${x} ${y}l${PX} ${-PY}h${w}l${-PX} ${PY}z"/>`);
+      if (c === "hausse" || c === "corps") for (let k = 1; k < 9; k++) g.push(`<path class="cadre" d="M${x + 6 + k * (w - 12) / 9} ${y - 4}l${PX - 14} ${-PY + 8}"/>`);
+      if (c === "grille") for (let k = 1; k < 16; k++) g.push(`<path class="cadre" d="M${x + k * w / 16} ${y - 2}l${PX - 6} ${-PY + 4}"/>`);
+      g.push(`<path class="cote" d="M${x + w} ${y}l${PX} ${-PY}v${h}l${-PX} ${PY}z"/><path class="face" d="M${x} ${y}h${w}v${h}h${-w}z"/>`);
+      if (c === "hausse" || c === "corps") g.push(`<rect class="poignee" x="${x + w / 2 - 28}" y="${y + h / 2 - 5}" width="56" height="10" rx="5"/>`);
+      if (c === "plancher") g.push(`<rect class="entree" x="${x + w / 2 - 60}" y="${y + 4}" width="120" height="8" rx="4"/>`);
+      y += h + ecart;
+      return g.join("");
+    });
+    // Le bas est dessiné d'abord : chaque partie se pose sur la suivante
+    $("ruche-dessin").innerHTML = `<svg viewBox="30 10 372 ${y - 10}">${dessins.map((d, i) => `<g data-i="${i}" class="${formes[i][2]}">${d}</g>`).reverse().join("")}</svg>`;
+    const groupes = [...$("ruche-dessin").querySelectorAll("g")];
+    const n = formes.length;
+    explorer($("ruche-choix"), $("ruche-dessin"))(SITE.ruche.slice(0, n).map((r, i) => [String(i), r.nom, r.texte]), "2");
+    // Fermée au départ, la ruche s'ouvre pendant le défilement
+    suivre($("ruche-dessin"), 0.95, 0.15, (p) => groupes.forEach((g) => {
+      g.style.transform = `translateY(${(1 - Math.min(1, p * 1.3)) * ((n - 1) / 2 - g.dataset.i) * ecart}px)`;
+    }));
+  }
+
+  // L'abeille à explorer : un seul dessin, réglé par quelques mesures, qui passe d'une forme à l'autre
+  if ($("abeille-dessin")) {
+    // k échelle, t thorax, ox/ol/oh yeux, lg langue, W/L/f abdomen, A/H ailes, p pollen, d dard, m marque
+    const mesures = {
+      ouvriere: { k: 0.9, t: 46, ox: 27, ol: 11, oh: 21, lg: 38, W: 50, L: 165, f: 0.62, A: 138, H: 96, p: 1, d: 1, m: 0 },
+      reine: { k: 1, t: 48, ox: 27, ol: 10, oh: 19, lg: 0, W: 47, L: 250, f: 0.62, A: 130, H: 88, p: 0, d: 1, m: 1 },
+      male: { k: 1, t: 57, ox: 16, ol: 18, oh: 26, lg: 14, W: 64, L: 172, f: 0.95, A: 162, H: 114, p: 0, d: 0, m: 0 },
+    };
+    const C0 = 200, haut = 232;
+    const ovale = (x, y, a, b) => `M${x - a} ${y}a${a} ${b} 0 1 0 ${2 * a} 0a${a} ${b} 0 1 0 ${-2 * a} 0z`;
+    // Trace la même forme des deux côtés du corps
+    const deux = (f) => f(-1) + f(1);
+    const tracer = (q) => {
+      const { W, L, f, A, H } = q, bas = haut + L;
+      const ventre = `M${C0} ${haut - 6}C${C0 + W * 0.9} ${haut - 6} ${C0 + W * 1.2} ${haut + L * 0.42} ${C0 + W * f} ${haut + L * 0.78}Q${C0 + W * f * 0.5} ${bas} ${C0} ${bas}Q${C0 - W * f * 0.5} ${bas} ${C0 - W * f} ${haut + L * 0.78}C${C0 - W * 1.2} ${haut + L * 0.42} ${C0 - W * 0.9} ${haut - 6} ${C0} ${haut - 6}z`;
+      const pattes = deux((s) => `M${C0 + s * 28} 166L${C0 + s * 74} 136L${C0 + s * 88} 96M${C0 + s * 40} 202L${C0 + s * 100} 268L${C0 + s * 122} 322M${C0 + s * 32} 218L${C0 + s * 80} 304L${C0 + s * 92} 372L${C0 + s * 80} 410`);
+      const antennes = deux((s) => `M${C0 + s * 9} 98L${C0 + s * 24} 74Q${C0 + s * 36} 58 ${C0 + s * 56} 54`);
+      return {
+        pattes, pattes2: pattes,
+        pollen: deux((s) => ovale(C0 + s * 90, 340, 13 * q.p, 24 * q.p)),
+        dard: `M${C0 - 6} ${bas - 6}L${C0} ${bas - 6 + 28 * q.d}L${C0 + 6} ${bas - 6}z`,
+        ventre, passe: ventre,
+        rayures: [0.2, 0.39, 0.58, 0.77].map((r) => `M${C0 - W * 1.3} ${haut + L * r}q${W * 1.3} ${L * 0.09} ${W * 2.6} 0v${L * 0.075}q${-W * 1.3} ${L * 0.09} ${-W * 2.6} 0z`).join(""),
+        langue: `M${C0 - 5} 100L${C0 - 3} ${98 - q.lg}q3 -5 6 0L${C0 + 5} 100z`,
+        antennes, antennes2: antennes,
+        tete: ovale(C0, 122, 36, 30),
+        yeux: deux((s) => ovale(C0 + s * q.ox, 118, q.ol, q.oh)),
+        aile2: deux((s) => { const x = C0 + s * 34, y = 200; return `M${x} ${y}C${x + s * H * 0.5} ${y} ${x + s * H} ${y + H * 0.35} ${x + s * H * 0.86} ${y + H * 0.7}C${x + s * H * 0.7} ${y + H * 0.92} ${x + s * H * 0.2} ${y + H * 0.5} ${x} ${y + 8}z`; }),
+        aile1: deux((s) => { const x = C0 + s * 32, y = 176; return `M${x} ${y}C${x + s * A * 0.35} ${y - A * 0.3} ${x + s * A} ${y - A * 0.1} ${x + s * A} ${y + A * 0.24}C${x + s * A * 0.98} ${y + A * 0.5} ${x + s * A * 0.4} ${y + A * 0.32} ${x} ${y + 12}z`; }),
+        nervures: deux((s) => { const x = C0 + s * 34, y = 180; return `M${x} ${y}Q${x + s * A * 0.45} ${y - A * 0.08} ${x + s * A * 0.92} ${y + A * 0.14}M${x + s * A * 0.42} ${y - A * 0.02}L${x + s * A * 0.62} ${y + A * 0.3}M${x} ${y + 5}Q${x + s * A * 0.4} ${y + A * 0.12} ${x + s * A * 0.8} ${y + A * 0.34}`; }),
+        poils: ovale(C0, 188, q.t + 3, 48),
+        thorax: ovale(C0, 188, q.t, 45),
+        marque: ovale(C0, 184, 10 * q.m, 10 * q.m),
+      };
+    };
+    // Du dessous vers le dessus : [zone, [classe, tracé]...]
+    const couches = [
+      ["pattes", ["patte bord", "pattes"], ["patte coeur", "pattes2"], ["pollen", "pollen"]],
+      ["dard", ["corps-abeille", "dard"]],
+      ["abdomen", ["corps-abeille", "ventre"], ["rayure", "rayures"]],
+      ["langue", ["corps-abeille", "langue"]],
+      ["antennes", ["antenne bord", "antennes"], ["antenne coeur", "antennes2"]],
+      ["tete", ["corps-abeille", "tete"]],
+      ["yeux", ["oeil", "yeux"]],
+      ["ailes", ["aile", "aile2"], ["aile", "aile1"], ["nervure", "nervures"]],
+      ["thorax", ["poils", "poils"], ["corps-abeille", "thorax"], ["marque", "marque"]],
+    ];
+    const boite = $("abeille-dessin");
+    boite.innerHTML = `<svg viewBox="-5 35 410 480"><defs><clipPath id="ventre"><path data-t="passe"/></clipPath></defs><g id="corps-entier">${couches.map(([zone, ...traces]) =>
+      `<g data-i="${zone}">${traces.map(([c, t]) => `<path class="${c}" data-t="${t}"${t === "rayures" ? ' clip-path="url(#ventre)"' : ""}/>`).join("")}</g>`).join("")}</g></svg>`;
+    const chemins = [...boite.querySelectorAll("[data-t]")];
+    let q = null, tour = 0;
+    const poser = (m) => {
+      q = m;
+      const traces = tracer(m);
+      chemins.forEach((c) => c.setAttribute("d", traces[c.dataset.t]));
+      $("corps-entier").setAttribute("transform", `translate(${200 * (1 - m.k)} ${270 * (1 - m.k)}) scale(${m.k})`);
+    };
+    const transformer = (but) => {
+      const de = q, debut = performance.now(), ce = ++tour;
+      if (!de || calme) return poser(but);
+      const image = (t) => {
+        if (ce !== tour) return;
+        const p = Math.min(1, Math.max(0, (t - debut) / 650)), e = p * p * (3 - 2 * p), m = {};
+        for (const c in but) m[c] = de[c] + (but[c] - de[c]) * e;
+        poser(m);
+        if (p < 1) requestAnimationFrame(image);
+      };
+      requestAnimationFrame(image);
+    };
+    const remplir = explorer($("abeille-choix"), boite);
+    const montrer = (a) => {
+      $("espece-intro").textContent = a.texte;
+      transformer(mesures[a.forme]);
+      remplir(a.parties.map((x) => [x.zone, x.nom, x.texte]), a.parties[0].zone);
+    };
+    SITE.abeilles.forEach((a, i) => {
+      const l = el("label"), r = el("input");
+      r.type = "radio"; r.name = "espece"; r.checked = i === 0;
+      r.addEventListener("change", () => montrer(a));
+      l.append(r, el("span", "", a.nom));
+      $("especes").appendChild(l);
+    });
+    montrer(SITE.abeilles[0]);
+  }
+
+  // Le matériel de l'apiculteur (o : partie ocre, n : partie foncée, l : simple trait)
+  if ($("materiel")) {
+    const dessins = {
+      voile: '<path d="M34 118Q38 96 60 94H120Q142 96 146 118z"/><path class="n" fill-opacity=".14" d="M52 42H128L122 98Q90 108 58 98z"/><path class="l" d="M71 45L75 101M90 46V104M109 45L105 101M54 62H126M57 80H124"/><ellipse class="o" cx="90" cy="40" rx="56" ry="11"/><path class="o" d="M62 38Q62 12 90 12T118 38Q90 46 62 38z"/>',
+      enfumoir: '<path d="M108 54L146 44V112L108 104z"/><path class="l" d="M121 51V107M134 48V109"/><rect x="58" y="50" width="46" height="66" rx="5"/><path class="l" d="M58 64H104M58 102H104"/><path class="o" d="M56 50Q58 30 78 26L34 12L30 26L58 38M56 50H106Q104 28 78 26"/><path class="o" d="M56 50Q58 30 78 26Q104 28 106 50z"/><path class="l fumee" d="M24 16Q12 12 18 4T10 -8"/>',
+      levecadres: '<path class="o" d="M34 100L128 22L138 34L46 110z"/><path d="M34 100L46 110L34 120Q24 126 18 118T22 104z"/><path d="M128 22L142 8Q150 4 154 10T150 22L138 34z"/><circle class="n" cx="122" cy="36" r="4"/>',
+      brosse: '<path class="o" d="M22 40Q22 32 30 32H62V52H30Q22 52 22 44z"/><path d="M62 28H158Q162 28 162 34V50Q162 56 158 56H62z"/><path class="l" d="M68 56V100M78 56V103M88 56V101M98 56V104M108 56V101M118 56V104M128 56V102M138 56V104M148 56V101M156 56V103"/><circle class="n" cx="32" cy="42" r="3"/>',
+      extracteur: '<path class="l" d="M58 98L48 120M122 98L132 120"/><path d="M46 36V92Q46 106 90 106T134 92V36z"/><path class="l" d="M46 78Q50 90 90 90T134 78"/><ellipse class="o" cx="90" cy="36" rx="44" ry="13"/><path class="l" d="M90 36V10H120V20M66 28L114 44M114 28L66 44"/><circle class="n" cx="120" cy="22" r="5"/><path class="n" d="M130 86H146V92H142V100H136V94H130z"/>',
+      maturateur: '<path d="M50 26V104Q50 114 90 114T130 104V26z"/><path class="o" d="M50 60Q90 70 130 60V104Q130 114 90 114T50 104z"/><ellipse cx="90" cy="26" rx="40" ry="11"/><path class="n" d="M84 16H96V24H84z"/><path class="n" d="M126 92H146V98H142V106H136V100H126z"/>',
+    };
+    SITE.materiel.forEach((m) => {
+      const d = el("div", "outil"), s = el("div", "outil-dessin");
+      s.setAttribute("aria-hidden", "true");
+      s.innerHTML = `<svg viewBox="0 -12 180 140">${dessins[m.dessin] || ""}</svg>`;
+      const x = el("div");
+      x.append(el("h3", "", m.nom), el("p", "", m.texte));
+      d.append(s, x); $("materiel").appendChild(d);
+    });
+  }
+
+  // Questions fréquentes
+  if ($("liste-questions")) SITE.questions.forEach((q) => {
+    const d = el("details");
+    d.appendChild(el("summary", "", q.titre)); d.appendChild(el("p", "", q.texte));
+    $("liste-questions").appendChild(d);
+  });
 
   // Mentions légales (lignes vides masquées)
   if ($("mentions-editeur")) {
@@ -315,7 +602,7 @@
     const vus = new IntersectionObserver((entrees) => entrees.forEach((x) => {
       if (x.isIntersecting) { x.target.classList.remove("cache"); vus.unobserve(x.target); }
     }), { rootMargin: "0px 0px -6% 0px" });
-    document.querySelectorAll(".card, .etapes li, .actu, .value, .chiffres div, .moyens .moyen").forEach((e) => {
+    document.querySelectorAll(".card, .etapes li, .actu, .value, .chiffres div, .moyens .moyen, .annee, .final, .outil").forEach((e) => {
       if (e.getBoundingClientRect().top < innerHeight) return;
       e.classList.add("apparait", "cache");
       vus.observe(e);
