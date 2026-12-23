@@ -294,13 +294,13 @@ const SITE = {
 
   // ------------------------------------------------------------
   //  LE MATÉRIEL DE L'APICULTEUR (page À propos)
-  //  dessin : enfumoir, levecadres, voile, brosse, extracteur ou maturateur
+  //  dessin : enfumoir, levecadres, voile, fourchette, extracteur ou maturateur
   // ------------------------------------------------------------
   materiel: [
     { dessin: "voile", nom: "Le voile", texte: "Il protège le visage et le cou. Les abeilles visent souvent les zones sombres, comme les yeux." },
     { dessin: "enfumoir", nom: "L'enfumoir", texte: "Un peu de fumée froide masque les odeurs d'alerte. Les abeilles restent plus calmes pendant la visite." },
     { dessin: "levecadres", nom: "Le lève-cadres", texte: "Les abeilles collent tout avec la propolis. Ce levier sert à décoller les cadres sans les casser." },
-    { dessin: "brosse", nom: "La brosse", texte: "Ses poils très souples écartent les abeilles d'un cadre, sans les blesser." },
+    { dessin: "fourchette", nom: "La fourchette à désoperculer", texte: "Avant l'extraction, ses fines dents soulèvent les opercules, les petits bouchons de cire qui ferment les alvéoles. Le miel peut alors sortir." },
     { dessin: "extracteur", nom: "L'extracteur", texte: "Les cadres tournent dans la cuve et la force centrifuge fait sortir le miel. La cire reste intacte et resservira." },
     { dessin: "maturateur", nom: "Le maturateur", texte: "Une grande cuve où le miel se repose. Les bulles et les restes de cire remontent avant la mise en pot." },
   ],
